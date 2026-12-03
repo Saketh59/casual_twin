@@ -1,0 +1,307 @@
+{
+  "schema_version": "1.0.0",
+  "project": "CausalTwin",
+  "allowed_compatibility_statuses": [
+    "Supported",
+    "Partially supported",
+    "Not supported",
+    "Requires additional experimental evidence"
+  ],
+  "required_verification_fields": [
+    "original_source",
+    "official_download_location",
+    "documentation",
+    "variables_and_meanings",
+    "sampling_frequency",
+    "timestamp_availability",
+    "number_of_observations",
+    "failure_labels",
+    "fault_labels",
+    "missing_values",
+    "data_quality",
+    "dataset_structure",
+    "license_and_usage_permissions",
+    "known_limitations",
+    "feature_suitability_summary"
+  ],
+  "required_features": [
+    "failure_prediction",
+    "fault_detection",
+    "fault_diagnosis",
+    "temporal_causal_discovery",
+    "candidate_causal_graph_construction",
+    "intervention_effectiveness_assessment",
+    "intervention_optimization",
+    "intervention_timing",
+    "side_effect_analysis",
+    "stress_testing",
+    "benchmarking"
+  ],
+  "datasets": {
+    "ai4i_2020": {
+      "id": "ai4i_2020",
+      "name": "AI4I 2020 Predictive Maintenance Dataset",
+      "category": "Initial Investigated Dataset (Tabular Milling Machine Benchmark)",
+      "selected_for_causaltwin": true,
+      "role_in_project": "Tabular predictive maintenance, failure-mode classification (TWF, HDF, PWF, OSF, RNF), and explainable AI (XAI).",
+      "verification": {
+        "original_source": "Stephan Matzka (2020), 'Explainable Artificial Intelligence for Predictive Maintenance Applications', Third International Conference on Artificial Intelligence for Industries (AI4I 2020).",
+        "official_download_location": "https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset",
+        "documentation": "UCI Machine Learning Repository Dataset ID 601 page and Matzka (2020) IEEE AI4I paper describing the exact generative equations and failure thresholds.",
+        "variables_and_meanings": {
+          "total_columns": 14,
+          "identifiers": ["UID (1..10000)", "Product ID (L/M/H + serial)"],
+          "features": [
+            "Type (L, M, H quality variant)",
+            "Air temperature [K] (random walk around 300 K, std 2 K)",
+            "Process temperature [K] (random walk around air temp + 10 K, std 1 K)",
+            "Rotational speed [rpm] (derived from 2860 W power with noise)",
+            "Torque [Nm] (normal around 40 Nm, std 10 Nm, non-negative)",
+            "Tool wear [min] (cumulative wear increments: H=+5, M=+3, L=+2 min)"
+          ],
+          "targets": [
+            "Machine failure (binary 0/1 composite label)",
+            "TWF (Tool Wear Failure: 200-240 min random threshold)",
+            "HDF (Heat Dissipation Failure: temp diff < 8.6 K and speed < 1380 rpm)",
+            "PWF (Power Failure: torque * angular speed < 3500 W or > 9000 W)",
+            "OSF (Overstrain Failure: tool wear * torque threshold by product type)",
+            "RNF (Random Failure: 0.1% stochastic probability)"
+          ]
+        },
+        "sampling_frequency": "Not applicable (event/snapshot index per UID; no physical sampling rate in Hz or minutes).",
+        "timestamp_availability": "No wall-clock timestamps. Only sequential integer UID (1 to 10,000); air/process temperatures follow an index-ordered random walk and tool wear resets periodically.",
+        "number_of_observations": "10,000 rows x 14 columns (approx. 339 machine failure instances, ~3.39%).",
+        "failure_labels": "Yes: binary 'Machine failure' plus 5 failure-mode columns (TWF, HDF, PWF, OSF, RNF). Note: multiple modes can overlap on a single row.",
+        "fault_labels": "5 specific failure-mode indicators (TWF, HDF, PWF, OSF, RNF) representing distinct physical/stochastic failure mechanisms.",
+        "missing_values": "0 missing values across all 10,000 rows and 14 columns.",
+        "data_quality": "Clean, complete, well-typed CSV table with severe class imbalance (~96.6% healthy vs ~3.4% failures) requiring stratified splits and imbalance-aware metrics (PR-AUC, F1, Recall).",
+        "dataset_structure": "Single flat tabular CSV file (ai4i2020.csv), 10,000 observations, mixed categorical and numeric columns.",
+        "license_and_usage_permissions": "Creative Commons Attribution 4.0 International (CC BY 4.0) — free to share and adapt with attribution to Stephan Matzka / UCI.",
+        "known_limitations": [
+          "Generated from Matzka's synthetic benchmark model rather than physical factory sensor logs.",
+          "No real timestamps or uniform sampling interval, making true temporal causal discovery invalid.",
+          "Rows alternate across L/M/H product variants rather than forming a continuous single-machine trajectory.",
+          "No recorded maintenance interventions, repair costs, downtime logs, or counterfactual outcomes."
+        ],
+        "feature_suitability_summary": "Strong for tabular failure prediction, failure-mode diagnosis, XAI, and benchmarking; unsuitable for temporal causal discovery or validated intervention optimization."
+      },
+      "compatibility_matrix": {
+        "failure_prediction": {
+          "status": "Supported",
+          "reason": "Contains 10,000 labeled observations with a clean binary 'Machine failure' target and 5 numeric/categorical operating features."
+        },
+        "fault_detection": {
+          "status": "Supported",
+          "reason": "Healthy vs. anomalous/failure operating regions are explicitly labeled across 10,000 snapshots."
+        },
+        "fault_diagnosis": {
+          "status": "Supported",
+          "reason": "Includes 5 distinct failure-mode labels (TWF, HDF, PWF, OSF, RNF) allowing multi-label or per-mode diagnostic analysis."
+        },
+        "temporal_causal_discovery": {
+          "status": "Not supported",
+          "reason": "Lacks physical timestamps and uniform continuous sampling; rows represent discrete product instances across L/M/H variants."
+        },
+        "candidate_causal_graph_construction": {
+          "status": "Partially supported",
+          "reason": "Static observational/constraint-based relationships can be explored across snapshot variables, but temporal lag structure is absent and product-type mixing introduces structural confounding."
+        },
+        "intervention_effectiveness_assessment": {
+          "status": "Requires additional experimental evidence",
+          "reason": "No historical maintenance actions or controlled intervention outcomes exist in the dataset."
+        },
+        "intervention_optimization": {
+          "status": "Not supported",
+          "reason": "No operational cost, downtime, energy tariff, or validated intervention response data is present."
+        },
+        "intervention_timing": {
+          "status": "Not supported",
+          "reason": "Lacks real timestamps, degradation time-to-failure horizons, and post-intervention survival histories."
+        },
+        "side_effect_analysis": {
+          "status": "Not supported",
+          "reason": "Dataset does not record downstream production, energy, or safety side effects of maintenance actions."
+        },
+        "stress_testing": {
+          "status": "Supported",
+          "reason": "Predictive models can be stress-tested via documented noise injection, subgroup splits (Type L/M/H), and temporal-index holdouts."
+        },
+        "benchmarking": {
+          "status": "Supported",
+          "reason": "Standardized 10,000-row benchmark enables reproducible comparison of tabular classifiers and XAI methods."
+        }
+      }
+    },
+    "tep_benchmark": {
+      "id": "tep_benchmark",
+      "name": "Tennessee Eastman Process (TEP)",
+      "category": "Initial Investigated Dataset (Multivariate Chemical Process Time-Series)",
+      "selected_for_causaltwin": true,
+      "role_in_project": "Multivariate process monitoring, fault detection, fault diagnosis, and temporal causal discovery (Granger / PCMCI).",
+      "verification": {
+        "original_source": "J. J. Downs & E. F. Vogel (1993), Computers & Chemical Engineering 17(3):245-255; standard FDD splits by Chiang, Russell & Braatz (2001); extended multi-run archive by C. A. Rieth et al. (2017).",
+        "official_download_location": "https://doi.org/10.7910/DVN/6C3JR1 (Harvard Dataverse — Rieth et al. 2017)",
+        "documentation": "Downs & Vogel (1993) process description, Chiang/Russell/Braatz (2001) FDD benchmark specs, and Harvard Dataverse DOI 10.7910/DVN/6C3JR1 metadata.",
+        "variables_and_meanings": {
+          "total_columns": "52 process variables (plus 3 metadata columns in Rieth et al.: faultNumber, simulationRun, sample)",
+          "measured_variables": "41 continuous process measurements (XMEAS 1..41: reactor/separator/stripper temperatures, pressures, levels, flows, compositions)",
+          "manipulated_variables": "11 varying valve/control commands (XMV 1..11; XMV 12 agitation speed is held constant in standard distributions)"
+        },
+        "sampling_frequency": "Uniform 3-minute sampling interval (20 samples per hour).",
+        "timestamp_availability": "Relative time-step index ('sample': 1..500 in 25-hour training runs, 1..960 in 48-hour testing runs) at 3-minute intervals; no calendar wall-clock timestamps.",
+        "number_of_observations": "Classic Chiang/Russell/Braatz set: 500 train / 960 test rows per fault file. Rieth et al. (2017): 250,000 fault-free training rows (500 runs x 500 samples) + 5,000,000 faulty training rows (20 faults x 500 runs x 500 samples), plus 48-hour test sets.",
+        "failure_labels": "No binary equipment 'breakdown/RUL' failure label; labels denote process fault disturbances rather than mechanical hardware failure.",
+        "fault_labels": "Fault 0 (fault-free normal operation) and Faults 1..20 (Rieth et al.) / 1..21 (classic Downs-Vogel set), introduced at sample 20 (1 h) in Rieth training or sample 160 (8 h) in testing.",
+        "missing_values": "0 missing values in standard benchmark distributions.",
+        "data_quality": "High-consistency continuous multivariate trajectories with realistic process noise and closed-loop controller feedback; requires run-level splitting (by simulationRun) to prevent data leakage.",
+        "dataset_structure": "Multi-run multivariate time-series panels (Rieth .RData dataframes with faultNumber, simulationRun, sample, XMEAS(1..41), XMV(1..11); or classic .dat matrices).",
+        "license_and_usage_permissions": "CC0 Public Domain Dedication (Harvard Dataverse Rieth et al. 2017).",
+        "known_limitations": [
+          "Generated by a chemical plant process simulator (Fortran/Simulink model of an Eastman process) rather than raw physical plant historian exports.",
+          "Contains closed-loop feedback control loops, which can create bidirectional apparent causality in naive lag tests if controller dynamics are ignored.",
+          "No physical maintenance intervention logs, repair costs, or asset downtime records.",
+          "Rieth et al. full RData files are multi-gigabyte, requiring memory-safe subsetting by simulationRun and faultNumber."
+        ],
+        "feature_suitability_summary": "Ideal for multivariate time-series monitoring, fault detection/diagnosis, and candidate temporal causal discovery; lacks physical intervention logs and cost/timing ground truth."
+      },
+      "compatibility_matrix": {
+        "failure_prediction": {
+          "status": "Partially supported",
+          "reason": "Supports predicting upcoming or ongoing process fault states from multivariate windows, though labels represent process disturbances rather than physical machine breakdown/RUL."
+        },
+        "fault_detection": {
+          "status": "Supported",
+          "reason": "Has clean fault-free baselines (Fault 0) and exact fault-injection onset points (e.g., 1 h in train, 8 h in test)."
+        },
+        "fault_diagnosis": {
+          "status": "Supported",
+          "reason": "Includes 20+ distinct labeled fault scenarios (IDV 1..20) with clear pre-fault and post-fault variable signatures."
+        },
+        "temporal_causal_discovery": {
+          "status": "Supported",
+          "reason": "Uniform 3-minute multivariate time-series across 52 variables and multiple independent runs directly supports Granger causality and PCMCI/PCMCI+ analysis (subject to stationarity/feedback assumptions)."
+        },
+        "candidate_causal_graph_construction": {
+          "status": "Supported",
+          "reason": "Directional lagged relationships among XMEAS and XMV variables can be estimated and annotated with lag steps and statistical significance."
+        },
+        "intervention_effectiveness_assessment": {
+          "status": "Requires additional experimental evidence",
+          "reason": "Although manipulated valves (XMVs) exist, the static archive does not record human/autonomous corrective maintenance interventions or counterfactual outcomes."
+        },
+        "intervention_optimization": {
+          "status": "Not supported",
+          "reason": "No economic cost, safety constraint matrices, or validated intervention response models are included."
+        },
+        "intervention_timing": {
+          "status": "Partially supported",
+          "reason": "Fault onset and propagation delays are observable for detection-latency analysis, but safe/latest human intervention windows cannot be validated without intervention trials."
+        },
+        "side_effect_analysis": {
+          "status": "Partially supported",
+          "reason": "Observational cross-variable couplings (e.g., valve changes vs downstream temperatures/pressures) are observable, but causal intervention side effects require closed-loop simulator execution or experimental validation."
+        },
+        "stress_testing": {
+          "status": "Supported",
+          "reason": "500 independent RNG runs allow rigorous out-of-seed testing, fault-intensity robustness checks, and noise stress tests."
+        },
+        "benchmarking": {
+          "status": "Supported",
+          "reason": "One of the most established FDD benchmarks in industrial AI for comparing detection delay, false alarm rate, and diagnosis accuracy."
+        }
+      }
+    },
+    "uci_hydraulic_447": {
+      "id": "uci_hydraulic_447",
+      "name": "Condition Monitoring of Hydraulic Systems (UCI ID 447)",
+      "category": "Additional Physical Industrial Dataset (Real Test-Rig Sensor Telemetry)",
+      "selected_for_causaltwin": true,
+      "role_in_project": "Fills the real-hardware gap left by AI4I and TEP: real physical pressures, temperatures, vibration, motor power, volume flow, and cooling efficiency across 2,205 cycles with 4 component degradation targets.",
+      "verification": {
+        "original_source": "N. Helwig, E. Pignanelli, A. Schütze (2015), 'Condition monitoring of a complex hydraulic system using multivariate statistics', IEEE I2MTC 2015, ZeMA gGmbH.",
+        "official_download_location": "https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems",
+        "documentation": "UCI Machine Learning Repository Dataset ID 447 documentation and Helwig et al. (2015) detailing sensor rates, units, and component degradation targets.",
+        "variables_and_meanings": {
+          "total_channels": "17 sensor/virtual time-series files + 5 target columns in profile.txt",
+          "high_rate_100hz": ["PS1..PS6 (Pressures in bar)", "EPS1 (Motor power in W)"],
+          "medium_rate_10hz": ["FS1..FS2 (Volume flows in l/min)"],
+          "low_rate_1hz": [
+            "TS1..TS4 (Temperatures in deg C)",
+            "VS1 (Vibration in mm/s)",
+            "CE (Cooling efficiency in %)",
+            "CP (Cooling power in kW)",
+            "SE (Efficiency factor in %)"
+          ],
+          "targets_in_profile_txt": [
+            "Cooler condition (%): 3 (near total failure), 20 (reduced efficiency), 100 (full efficiency)",
+            "Valve condition (%): 100 (optimal), 90 (small lag), 80 (severe lag), 73 (near total failure)",
+            "Internal pump leakage: 0 (none), 1 (weak), 2 (severe)",
+            "Hydraulic accumulator (bar): 130 (optimal), 115 (slightly reduced), 100 (severely reduced), 90 (near total failure)",
+            "Stable flag: 0 (stable), 1 (static conditions not yet reached)"
+          ]
+        },
+        "sampling_frequency": "Multi-rate physical sampling: 100 Hz (PS1-6, EPS1), 10 Hz (FS1-2), and 1 Hz (TS1-4, VS1, CE, CP, SE) over 60-second working cycles.",
+        "timestamp_availability": "Uniform relative time axis within each 60-second load cycle plus sequential cycle index (1 to 2,205); no calendar wall-clock timestamps.",
+        "number_of_observations": "2,205 load cycles (each cycle contains 6,000 samples @ 100 Hz, 600 @ 10 Hz, and 60 @ 1 Hz per corresponding sensor).",
+        "failure_labels": "Multi-grade component degradation/near-failure labels in profile.txt for 4 subsystems (Cooler=3, Valve=73, Pump leakage=2, Accumulator=90 indicate severe/near-failure states).",
+        "fault_labels": "Explicit subsystem fault/degradation classes across Cooler, Valve, Internal Pump Leakage, and Hydraulic Accumulator.",
+        "missing_values": "0 missing values across all 17 sensor files and profile.txt.",
+        "data_quality": "Real physical test-rig measurements (~73.1 MB archive) with zero missing values; requires cycle-aligned resampling/aggregation and careful handling of the 'stable_flag' and repeating 60-second load profile.",
+        "dataset_structure": "Tab-delimited text matrices (one file per sensor: 2,205 rows x {6000|600|60} columns) aligned row-by-row with profile.txt (2,205 rows x 5 columns).",
+        "license_and_usage_permissions": "Creative Commons Attribution 4.0 International (CC BY 4.0) — free to share and adapt with attribution to ZeMA gGmbH / Helwig et al.",
+        "known_limitations": [
+          "Physical test rig operated under a repeating predefined 60-second working load cycle rather than uncontrolled factory shifts.",
+          "Within-cycle periodicity can confound naive temporal causal discovery unless analyzed at cycle-summary level or after removing the fixed load-cycle baseline.",
+          "Degradation states were systematically induced/recorded on the test rig, without maintenance cost, repair timing, or production output logs."
+        ],
+        "feature_suitability_summary": "Best authentic physical sensor telemetry for monitoring (Temperature, Vibration, Pressure, Cooling efficiency, Power), multi-component fault diagnosis, and cycle-level temporal causal analysis."
+      },
+      "compatibility_matrix": {
+        "failure_prediction": {
+          "status": "Supported",
+          "reason": "Predicts severe degradation / near-failure states across 4 hydraulic components using real physical multi-sensor cycles."
+        },
+        "fault_detection": {
+          "status": "Supported",
+          "reason": "Healthy optimal states (e.g., Cooler=100, Valve=100, Leakage=0, Accumulator=130) provide clear baselines for abnormal condition detection."
+        },
+        "fault_diagnosis": {
+          "status": "Supported",
+          "reason": "Distinguishes 4 specific physical subsystem faults simultaneously (cooler, valve, pump leakage, accumulator)."
+        },
+        "temporal_causal_discovery": {
+          "status": "Partially supported",
+          "reason": "Cycle-to-cycle trajectories (2,205 sequential cycles) and 1 Hz within-cycle dynamics allow temporal causal discovery only after controlling for the repeating 60-second load-cycle profile."
+        },
+        "candidate_causal_graph_construction": {
+          "status": "Partially supported",
+          "reason": "Can construct candidate graphs linking physical sensors (pressure, flow, temperature, vibration, cooling efficiency, motor power) to component health, marked as Level 1-2 observational evidence."
+        },
+        "intervention_effectiveness_assessment": {
+          "status": "Requires additional experimental evidence",
+          "reason": "Test-rig degradation profiles do not include recorded repair/control interventions or before-vs-after treatment pairs."
+        },
+        "intervention_optimization": {
+          "status": "Not supported",
+          "reason": "No repair cost, downtime, energy pricing, or validated intervention-response models are available."
+        },
+        "intervention_timing": {
+          "status": "Not supported",
+          "reason": "Lacks calendar timestamps and post-intervention survival timelines needed for validated safe intervention windows."
+        },
+        "side_effect_analysis": {
+          "status": "Partially supported",
+          "reason": "Trade-offs among observed physical metrics (motor power EPS1, cooling power CP, cooling efficiency CE, temperatures) can be modeled observationally, not as validated intervention outcomes."
+        },
+        "stress_testing": {
+          "status": "Supported",
+          "reason": "Supports testing models across unstable vs stable cycles (stable_flag), sensor-rate downsampling, and physical sensor noise."
+        },
+        "benchmarking": {
+          "status": "Supported",
+          "reason": "Widely cited physical condition-monitoring benchmark for comparing feature extraction and multi-target fault classifiers."
+        }
+      }
+    }
+  }
+}

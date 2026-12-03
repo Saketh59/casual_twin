@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Environment variables
+.env
+.env.*
+
+# IDE
+.vscode/
+
+# Data and model files
+data/
+datasets/
+*.csv
+*.parquet
+*.pkl
+*.joblib
+*.pt
+*.pth
+
+# System
+.DS_Store
+Thumbs.db
