@@ -1,4 +1,4 @@
-"""Verification tests for Module 1: Dataset Research & Compatibility Matrix."""
+"""Verification tests for Module 1: Audited Dataset Registry & Compatibility Matrix."""
 
 from __future__ import annotations
 
@@ -17,14 +17,23 @@ from causaltwin.datasets.registry import DatasetRegistry, DatasetValidationError
 
 
 class TestDatasetRegistry(unittest.TestCase):
-    """Validate mandatory dataset verification and scientific compatibility rules."""
+    """Validate audited verification fields, origin types, and compatibility rules."""
 
     def setUp(self) -> None:
         self.registry = DatasetRegistry()
 
-    def test_expected_datasets_present(self) -> None:
+    def test_expected_datasets_and_origin_types(self) -> None:
         ids = self.registry.list_dataset_ids()
         self.assertEqual(ids, ["ai4i_2020", "tep_benchmark", "uci_hydraulic_447"])
+        self.assertEqual(self.registry.get_origin_type("ai4i_2020"), "synthetic_benchmark")
+        self.assertEqual(self.registry.get_origin_type("tep_benchmark"), "process_simulation_benchmark")
+        self.assertEqual(
+            self.registry.get_origin_type("uci_hydraulic_447"),
+            "real_physical_sensor_telemetry",
+        )
+        self.assertFalse(self.registry.is_real_physical_data("ai4i_2020"))
+        self.assertFalse(self.registry.is_real_physical_data("tep_benchmark"))
+        self.assertTrue(self.registry.is_real_physical_data("uci_hydraulic_447"))
 
     def test_all_15_verification_fields_populated(self) -> None:
         with self.registry.registry_path.open("r", encoding="utf-8") as handle:
@@ -38,25 +47,44 @@ class TestDatasetRegistry(unittest.TestCase):
                 self.assertIn(field, verification)
                 self.assertTrue(bool(verification[field]), f"Empty {field} in {dataset_id}")
 
-    def test_scientific_guardrails_for_unsupported_features(self) -> None:
-        # AI4I 2020 has no real timestamps, so temporal causal discovery must be Not supported.
-        ai4i_temporal = self.registry.get_compatibility("ai4i_2020", "temporal_causal_discovery")
-        self.assertEqual(ai4i_temporal.status, "Not supported")
-        self.assertFalse(ai4i_temporal.is_available)
+    def test_scientific_guardrails_after_audit(self) -> None:
+        # AI4I 2020: synthetic tabular benchmark -> no temporal or real causal graph discovery.
+        self.assertEqual(
+            self.registry.get_compatibility("ai4i_2020", "temporal_causal_discovery").status,
+            "Not supported",
+        )
+        self.assertEqual(
+            self.registry.get_compatibility("ai4i_2020", "candidate_causal_graph_construction").status,
+            "Not supported",
+        )
 
-        # None of the datasets have real-world maintenance intervention outcome histories.
+        # TEP: closed-loop simulation -> causal discovery is Partially supported, timing/side-effects Not supported.
+        self.assertEqual(
+            self.registry.get_compatibility("tep_benchmark", "temporal_causal_discovery").status,
+            "Partially supported",
+        )
+        self.assertEqual(
+            self.registry.get_compatibility("tep_benchmark", "intervention_timing").status,
+            "Not supported",
+        )
+
+        # None of the datasets support intervention optimization, timing, or side-effect analysis.
         for dataset_id in self.registry.list_dataset_ids():
-            eff = self.registry.get_compatibility(
-                dataset_id, "intervention_effectiveness_assessment"
+            self.assertEqual(
+                self.registry.get_compatibility(
+                    dataset_id, "intervention_effectiveness_assessment"
+                ).status,
+                "Requires additional experimental evidence",
             )
-            self.assertEqual(eff.status, "Requires additional experimental evidence")
-            opt = self.registry.get_compatibility(dataset_id, "intervention_optimization")
-            self.assertEqual(opt.status, "Not supported")
-
-    def test_tep_supports_temporal_causal_discovery(self) -> None:
-        tep_causal = self.registry.get_compatibility("tep_benchmark", "temporal_causal_discovery")
-        self.assertEqual(tep_causal.status, "Supported")
-        self.assertTrue(tep_causal.is_available)
+            for unsupported in (
+                "intervention_optimization",
+                "intervention_timing",
+                "side_effect_analysis",
+            ):
+                self.assertEqual(
+                    self.registry.get_compatibility(dataset_id, unsupported).status,
+                    "Not supported",
+                )
 
     def test_missing_verification_field_raises_validation_error(self) -> None:
         with self.registry.registry_path.open("r", encoding="utf-8") as handle:

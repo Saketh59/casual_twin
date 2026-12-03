@@ -1,0 +1,298 @@
+{
+  "dataset_id": "uci_hydraulic_447",
+  "data_origin_type": "real_physical_sensor_telemetry",
+  "summary": {
+    "method": "Block-grouped Multi-Grade HistGradientBoosting + Cohen's d Sensor Shift Signatures",
+    "subsystem_count": 4,
+    "mean_balanced_accuracy": 0.9055,
+    "mean_macro_f1": 0.9046,
+    "overlapping_blocks": 0
+  },
+  "per_fault_metrics": [
+    {
+      "subsystem": "cooler_condition",
+      "description": "Cooler efficiency grades (3=near-failure, 20=reduced, 100=optimal)",
+      "classes": [
+        3,
+        20,
+        100
+      ],
+      "train_size": 1639,
+      "test_size": 566,
+      "balanced_accuracy": 0.9968,
+      "macro_f1": 0.9966
+    },
+    {
+      "subsystem": "valve_condition",
+      "description": "Valve switching grades (73=near-failure, 80=severe lag, 90=small lag, 100=optimal)",
+      "classes": [
+        73,
+        80,
+        90,
+        100
+      ],
+      "train_size": 1653,
+      "test_size": 552,
+      "balanced_accuracy": 0.7719,
+      "macro_f1": 0.773
+    },
+    {
+      "subsystem": "pump_leakage",
+      "description": "Internal pump leakage grades (0=none, 1=weak, 2=severe)",
+      "classes": [
+        0,
+        1,
+        2
+      ],
+      "train_size": 1655,
+      "test_size": 550,
+      "balanced_accuracy": 0.9756,
+      "macro_f1": 0.9756
+    },
+    {
+      "subsystem": "accumulator_bar",
+      "description": "Hydraulic accumulator pressure (90=near-failure, 100/115=reduced, 130=optimal)",
+      "classes": [
+        90,
+        100,
+        115,
+        130
+      ],
+      "train_size": 1595,
+      "test_size": 610,
+      "balanced_accuracy": 0.8776,
+      "macro_f1": 0.8732
+    }
+  ],
+  "fault_signatures": {
+    "cooler_condition": [
+      {
+        "channel": "CE_min",
+        "label": "CE_min",
+        "unit": "",
+        "baseline_mean": 46.5204,
+        "fault_mean": 18.9592,
+        "effect_size_z": -54.19,
+        "direction": "depressed"
+      },
+      {
+        "channel": "CE_mean",
+        "label": "Cooling Efficiency (CE)",
+        "unit": "%",
+        "baseline_mean": 47.0101,
+        "fault_mean": 19.47,
+        "effect_size_z": -51.18,
+        "direction": "depressed"
+      },
+      {
+        "channel": "CE_max",
+        "label": "CE_max",
+        "unit": "",
+        "baseline_mean": 47.6102,
+        "fault_mean": 19.994,
+        "effect_size_z": -46.58,
+        "direction": "depressed"
+      },
+      {
+        "channel": "PS6_mean",
+        "label": "Tank Return Pressure (PS6)",
+        "unit": "bar",
+        "baseline_mean": 9.7587,
+        "fault_mean": 8.3983,
+        "effect_size_z": -31.94,
+        "direction": "depressed"
+      },
+      {
+        "channel": "PS6_min",
+        "label": "PS6_min",
+        "unit": "",
+        "baseline_mean": 9.6931,
+        "fault_mean": 8.346,
+        "effect_size_z": -31.88,
+        "direction": "depressed"
+      },
+      {
+        "channel": "PS5_min",
+        "label": "PS5_min",
+        "unit": "",
+        "baseline_mean": 9.8124,
+        "fault_mean": 8.3963,
+        "effect_size_z": -31.55,
+        "direction": "depressed"
+      }
+    ],
+    "valve_condition": [
+      {
+        "channel": "FS1_max",
+        "label": "FS1_max",
+        "unit": "",
+        "baseline_mean": 20.3914,
+        "fault_mean": 20.4435,
+        "effect_size_z": 0.41,
+        "direction": "elevated"
+      },
+      {
+        "channel": "PS2_max",
+        "label": "PS2_max",
+        "unit": "",
+        "baseline_mean": 166.5631,
+        "fault_mean": 166.3909,
+        "effect_size_z": -0.21,
+        "direction": "depressed"
+      },
+      {
+        "channel": "PS4_std",
+        "label": "PS4_std",
+        "unit": "",
+        "baseline_mean": 0.0403,
+        "fault_mean": 0.1027,
+        "effect_size_z": 0.18,
+        "direction": "elevated"
+      },
+      {
+        "channel": "PS2_std",
+        "label": "PS2_std",
+        "unit": "",
+        "baseline_mean": 48.1356,
+        "fault_mean": 48.6977,
+        "effect_size_z": 0.15,
+        "direction": "elevated"
+      },
+      {
+        "channel": "VS1_min",
+        "label": "VS1_min",
+        "unit": "",
+        "baseline_mean": 0.5554,
+        "fault_mean": 0.5621,
+        "effect_size_z": 0.15,
+        "direction": "elevated"
+      },
+      {
+        "channel": "VS1_max",
+        "label": "VS1_max",
+        "unit": "",
+        "baseline_mean": 0.7148,
+        "fault_mean": 0.7403,
+        "effect_size_z": 0.15,
+        "direction": "elevated"
+      }
+    ],
+    "pump_leakage": [
+      {
+        "channel": "SE_mean",
+        "label": "System Efficiency Factor (SE)",
+        "unit": "%",
+        "baseline_mean": 58.4817,
+        "fault_mean": 49.4954,
+        "effect_size_z": -1.03,
+        "direction": "depressed"
+      },
+      {
+        "channel": "EPS1_mean",
+        "label": "Motor Power Load (EPS1)",
+        "unit": "W",
+        "baseline_mean": 2469.9162,
+        "fault_mean": 2541.0688,
+        "effect_size_z": 1.01,
+        "direction": "elevated"
+      },
+      {
+        "channel": "FS1_mean",
+        "label": "Primary Volume Flow (FS1)",
+        "unit": "l/min",
+        "baseline_mean": 6.5429,
+        "fault_mean": 5.6067,
+        "effect_size_z": -0.9,
+        "direction": "depressed"
+      },
+      {
+        "channel": "PS1_max",
+        "label": "PS1_max",
+        "unit": "",
+        "baseline_mean": 191.0764,
+        "fault_mean": 190.6103,
+        "effect_size_z": -0.81,
+        "direction": "depressed"
+      },
+      {
+        "channel": "PS3_mean",
+        "label": "Circuit Pressure (PS3)",
+        "unit": "bar",
+        "baseline_mean": 1.8265,
+        "fault_mean": 1.6306,
+        "effect_size_z": -0.77,
+        "direction": "depressed"
+      },
+      {
+        "channel": "PS2_std",
+        "label": "PS2_std",
+        "unit": "",
+        "baseline_mean": 46.9996,
+        "fault_mean": 49.2098,
+        "effect_size_z": 0.65,
+        "direction": "elevated"
+      }
+    ],
+    "accumulator_bar": [
+      {
+        "channel": "PS1_mean",
+        "label": "Main Working Pressure (PS1)",
+        "unit": "bar",
+        "baseline_mean": 158.7294,
+        "fault_mean": 161.9485,
+        "effect_size_z": 0.74,
+        "direction": "elevated"
+      },
+      {
+        "channel": "PS2_mean",
+        "label": "Secondary Pressure (PS2)",
+        "unit": "bar",
+        "baseline_mean": 107.4699,
+        "fault_mean": 110.8009,
+        "effect_size_z": 0.72,
+        "direction": "elevated"
+      },
+      {
+        "channel": "PS2_std",
+        "label": "PS2_std",
+        "unit": "",
+        "baseline_mean": 46.6845,
+        "fault_mean": 48.7821,
+        "effect_size_z": 0.7,
+        "direction": "elevated"
+      },
+      {
+        "channel": "SE_mean",
+        "label": "System Efficiency Factor (SE)",
+        "unit": "%",
+        "baseline_mean": 57.3439,
+        "fault_mean": 52.2565,
+        "effect_size_z": -0.62,
+        "direction": "depressed"
+      },
+      {
+        "channel": "FS1_mean",
+        "label": "Primary Volume Flow (FS1)",
+        "unit": "l/min",
+        "baseline_mean": 6.4481,
+        "fault_mean": 5.8738,
+        "effect_size_z": -0.6,
+        "direction": "depressed"
+      },
+      {
+        "channel": "SE_std",
+        "label": "SE_std",
+        "unit": "",
+        "baseline_mean": 23.3705,
+        "fault_mean": 24.4281,
+        "effect_size_z": 0.59,
+        "direction": "elevated"
+      }
+    ]
+  },
+  "limitations": [
+    "Evaluated using block-grouped splits across 194 factorial condition blocks.",
+    "Signatures reflect statistical sensor shifts on the ZeMA test rig, not field repair records."
+  ],
+  "generated_at_utc": "2026-12-03T07:34:02.545363+00:00"
+}

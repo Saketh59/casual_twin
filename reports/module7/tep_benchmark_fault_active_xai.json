@@ -1,0 +1,145 @@
+{
+  "global_importance": {
+    "dataset_id": "tep_benchmark",
+    "data_origin_type": "process_simulation_benchmark",
+    "task_name": "fault_active",
+    "model_name": "hist_gradient_boosting",
+    "sample_count": 250,
+    "evidence_level": "Level 1 \u2014 Predictive Model Attribution (shows which inputs the ML model relied on; does NOT by itself establish causal effect).",
+    "top_features": [
+      {
+        "feature": "XMV_10",
+        "display_name": "Reactor Cooling Water Flow Valve",
+        "unit": "%",
+        "raw_value": null,
+        "attribution": 0.63125,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "XMV_9",
+        "display_name": "Manipulated Valve 9",
+        "unit": "%",
+        "raw_value": null,
+        "attribution": 0.56395,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "XMEAS_16",
+        "display_name": "Measured Variable 16",
+        "unit": "process unit",
+        "raw_value": null,
+        "attribution": 0.47075,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "XMEAS_18",
+        "display_name": "Stripper Temperature",
+        "unit": "\u00b0C",
+        "raw_value": null,
+        "attribution": 0.46583,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "XMEAS_41",
+        "display_name": "Measured Variable 41",
+        "unit": "process unit",
+        "raw_value": null,
+        "attribution": 0.46197,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "XMEAS_38",
+        "display_name": "Measured Variable 38",
+        "unit": "process unit",
+        "raw_value": null,
+        "attribution": 0.33815,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "XMEAS_13",
+        "display_name": "Product Separator Pressure",
+        "unit": "kPa",
+        "raw_value": null,
+        "attribution": 0.33782,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "XMEAS_39",
+        "display_name": "Measured Variable 39",
+        "unit": "process unit",
+        "raw_value": null,
+        "attribution": 0.26928,
+        "direction": "global_magnitude"
+      }
+    ]
+  },
+  "sample_local_explanation": {
+    "dataset_id": "tep_benchmark",
+    "data_origin_type": "process_simulation_benchmark",
+    "task_name": "fault_active",
+    "model_name": "hist_gradient_boosting",
+    "predicted_probability": 0.0945,
+    "risk_label": "Healthy",
+    "base_value": 5.991,
+    "evidence_level": "Level 1 \u2014 Predictive Model Attribution (shows which inputs the ML model relied on; does NOT by itself establish causal effect).",
+    "plain_language_summary": "Predicted fault_active risk: 9.4% (Healthy). No strong risk-increasing drivers detected.",
+    "top_drivers": [
+      {
+        "feature": "XMEAS_38",
+        "display_name": "Measured Variable 38",
+        "unit": "process unit",
+        "raw_value": 0.8284,
+        "attribution": -1.29185,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "XMV_9",
+        "display_name": "Manipulated Valve 9",
+        "unit": "%",
+        "raw_value": 47.442,
+        "attribution": -0.72689,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "XMEAS_39",
+        "display_name": "Measured Variable 39",
+        "unit": "process unit",
+        "raw_value": 0.0972,
+        "attribution": -0.61674,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "XMV_10",
+        "display_name": "Reactor Cooling Water Flow Valve",
+        "unit": "%",
+        "raw_value": 41.604,
+        "attribution": -0.59279,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "XMEAS_19",
+        "display_name": "Measured Variable 19",
+        "unit": "process unit",
+        "raw_value": 229.37,
+        "attribution": -0.55632,
+        "direction": "decreases_risk"
+      }
+    ]
+  },
+  "best_model_metrics": {
+    "model_name": "hist_gradient_boosting",
+    "roc_auc": 0.8623,
+    "pr_auc": 0.9614,
+    "f1": 0.8981,
+    "precision": 0.8318,
+    "recall": 0.9758,
+    "balanced_accuracy": 0.6042,
+    "brier_score": 0.1375,
+    "confusion_matrix": {
+      "tn": 1005,
+      "fp": 3315,
+      "fn": 406,
+      "tp": 16394
+    }
+  }
+}

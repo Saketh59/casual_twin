@@ -1,0 +1,301 @@
+{
+  "dataset_id": "ai4i_2020",
+  "data_origin_type": "synthetic_benchmark",
+  "summary": {
+    "method": "Forward UDI Per-Mode RandomForest Diagnosis + Mode Sensor Signatures",
+    "modes_evaluated": [
+      "TWF",
+      "HDF",
+      "PWF",
+      "OSF",
+      "RNF"
+    ],
+    "untagged_machine_failures": 9,
+    "rnf_rows_with_machine_failure_zero": 18
+  },
+  "per_fault_metrics": [
+    {
+      "mode": "TWF",
+      "train_positives": 33,
+      "test_positives": 13,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "mode": "HDF",
+      "train_positives": 115,
+      "test_positives": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "mode": "PWF",
+      "train_positives": 79,
+      "test_positives": 16,
+      "precision": 0.8182,
+      "recall": 0.5625,
+      "f1": 0.6667
+    },
+    {
+      "mode": "OSF",
+      "train_positives": 70,
+      "test_positives": 28,
+      "precision": 0.8947,
+      "recall": 0.6071,
+      "f1": 0.7234
+    },
+    {
+      "mode": "RNF",
+      "train_positives": 18,
+      "test_positives": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  ],
+  "fault_signatures": {
+    "TWF": [
+      {
+        "channel": "Tool wear [min]",
+        "label": "Cumulative Tool Wear",
+        "unit": "min",
+        "baseline_mean": 106.6937,
+        "fault_mean": 216.3696,
+        "effect_size_z": 1.75,
+        "direction": "elevated"
+      },
+      {
+        "channel": "Torque [Nm]",
+        "label": "Spindle Torque",
+        "unit": "Nm",
+        "baseline_mean": 39.6297,
+        "fault_mean": 37.837,
+        "effect_size_z": -0.19,
+        "direction": "depressed"
+      },
+      {
+        "channel": "Air temperature [K]",
+        "label": "Air Temperature",
+        "unit": "K",
+        "baseline_mean": 299.974,
+        "fault_mean": 300.2978,
+        "effect_size_z": 0.16,
+        "direction": "elevated"
+      },
+      {
+        "channel": "Rotational speed [rpm]",
+        "label": "Rotational Speed",
+        "unit": "rpm",
+        "baseline_mean": 1540.26,
+        "fault_mean": 1566.1739,
+        "effect_size_z": 0.15,
+        "direction": "elevated"
+      },
+      {
+        "channel": "Process temperature [K]",
+        "label": "Process Temperature",
+        "unit": "K",
+        "baseline_mean": 309.9956,
+        "fault_mean": 310.1652,
+        "effect_size_z": 0.11,
+        "direction": "elevated"
+      }
+    ],
+    "HDF": [
+      {
+        "channel": "Torque [Nm]",
+        "label": "Spindle Torque",
+        "unit": "Nm",
+        "baseline_mean": 39.6297,
+        "fault_mean": 53.167,
+        "effect_size_z": 1.43,
+        "direction": "elevated"
+      },
+      {
+        "channel": "Air temperature [K]",
+        "label": "Air Temperature",
+        "unit": "K",
+        "baseline_mean": 299.974,
+        "fault_mean": 302.5609,
+        "effect_size_z": 1.31,
+        "direction": "elevated"
+      },
+      {
+        "channel": "Rotational speed [rpm]",
+        "label": "Rotational Speed",
+        "unit": "rpm",
+        "baseline_mean": 1540.26,
+        "fault_mean": 1337.2609,
+        "effect_size_z": -1.22,
+        "direction": "depressed"
+      },
+      {
+        "channel": "Process temperature [K]",
+        "label": "Process Temperature",
+        "unit": "K",
+        "baseline_mean": 309.9956,
+        "fault_mean": 310.7887,
+        "effect_size_z": 0.54,
+        "direction": "elevated"
+      },
+      {
+        "channel": "Tool wear [min]",
+        "label": "Cumulative Tool Wear",
+        "unit": "min",
+        "baseline_mean": 106.6937,
+        "fault_mean": 107.1913,
+        "effect_size_z": 0.01,
+        "direction": "elevated"
+      }
+    ],
+    "PWF": [
+      {
+        "channel": "Rotational speed [rpm]",
+        "label": "Rotational Speed",
+        "unit": "rpm",
+        "baseline_mean": 1540.26,
+        "fault_mean": 1763.9684,
+        "effect_size_z": 1.26,
+        "direction": "elevated"
+      },
+      {
+        "channel": "Torque [Nm]",
+        "label": "Spindle Torque",
+        "unit": "Nm",
+        "baseline_mean": 39.6297,
+        "fault_mean": 48.5147,
+        "effect_size_z": 0.91,
+        "direction": "elevated"
+      },
+      {
+        "channel": "Tool wear [min]",
+        "label": "Cumulative Tool Wear",
+        "unit": "min",
+        "baseline_mean": 106.6937,
+        "fault_mean": 101.8842,
+        "effect_size_z": -0.08,
+        "direction": "depressed"
+      },
+      {
+        "channel": "Air temperature [K]",
+        "label": "Air Temperature",
+        "unit": "K",
+        "baseline_mean": 299.974,
+        "fault_mean": 300.0758,
+        "effect_size_z": 0.05,
+        "direction": "elevated"
+      },
+      {
+        "channel": "Process temperature [K]",
+        "label": "Process Temperature",
+        "unit": "K",
+        "baseline_mean": 309.9956,
+        "fault_mean": 309.9547,
+        "effect_size_z": -0.03,
+        "direction": "depressed"
+      }
+    ],
+    "OSF": [
+      {
+        "channel": "Torque [Nm]",
+        "label": "Spindle Torque",
+        "unit": "Nm",
+        "baseline_mean": 39.6297,
+        "fault_mean": 58.3704,
+        "effect_size_z": 1.98,
+        "direction": "elevated"
+      },
+      {
+        "channel": "Tool wear [min]",
+        "label": "Cumulative Tool Wear",
+        "unit": "min",
+        "baseline_mean": 106.6937,
+        "fault_mean": 207.6939,
+        "effect_size_z": 1.61,
+        "direction": "elevated"
+      },
+      {
+        "channel": "Rotational speed [rpm]",
+        "label": "Rotational Speed",
+        "unit": "rpm",
+        "baseline_mean": 1540.26,
+        "fault_mean": 1350.3265,
+        "effect_size_z": -1.14,
+        "direction": "depressed"
+      },
+      {
+        "channel": "Process temperature [K]",
+        "label": "Process Temperature",
+        "unit": "K",
+        "baseline_mean": 309.9956,
+        "fault_mean": 310.0735,
+        "effect_size_z": 0.05,
+        "direction": "elevated"
+      },
+      {
+        "channel": "Air temperature [K]",
+        "label": "Air Temperature",
+        "unit": "K",
+        "baseline_mean": 299.974,
+        "fault_mean": 300.0449,
+        "effect_size_z": 0.04,
+        "direction": "elevated"
+      }
+    ],
+    "RNF": [
+      {
+        "channel": "Process temperature [K]",
+        "label": "Process Temperature",
+        "unit": "K",
+        "baseline_mean": 309.9956,
+        "fault_mean": 310.7632,
+        "effect_size_z": 0.52,
+        "direction": "elevated"
+      },
+      {
+        "channel": "Torque [Nm]",
+        "label": "Spindle Torque",
+        "unit": "Nm",
+        "baseline_mean": 39.6297,
+        "fault_mean": 43.6737,
+        "effect_size_z": 0.43,
+        "direction": "elevated"
+      },
+      {
+        "channel": "Air temperature [K]",
+        "label": "Air Temperature",
+        "unit": "K",
+        "baseline_mean": 299.974,
+        "fault_mean": 300.8158,
+        "effect_size_z": 0.42,
+        "direction": "elevated"
+      },
+      {
+        "channel": "Rotational speed [rpm]",
+        "label": "Rotational Speed",
+        "unit": "rpm",
+        "baseline_mean": 1540.26,
+        "fault_mean": 1485.0,
+        "effect_size_z": -0.33,
+        "direction": "depressed"
+      },
+      {
+        "channel": "Tool wear [min]",
+        "label": "Cumulative Tool Wear",
+        "unit": "min",
+        "baseline_mean": 106.6937,
+        "fault_mean": 124.4737,
+        "effect_size_z": 0.28,
+        "direction": "elevated"
+      }
+    ]
+  },
+  "limitations": [
+    "Synthetic equation-generated benchmark (not real physical machine logs).",
+    "Audit caveat preserved: 9 Machine failure=1 rows lack a mode tag, and 18 RNF=1 rows have Machine failure=0.",
+    "RNF is stochastic random noise by design and cannot be reliably predicted from sensor inputs."
+  ],
+  "generated_at_utc": "2026-12-03T07:34:15.383078+00:00"
+}

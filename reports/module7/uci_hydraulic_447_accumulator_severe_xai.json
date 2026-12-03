@@ -1,0 +1,145 @@
+{
+  "global_importance": {
+    "dataset_id": "uci_hydraulic_447",
+    "data_origin_type": "real_physical_sensor_telemetry",
+    "task_name": "accumulator_severe",
+    "model_name": "logistic_regression",
+    "sample_count": 250,
+    "evidence_level": "Level 1 \u2014 Predictive Model Attribution (shows which inputs the ML model relied on; does NOT by itself establish causal effect).",
+    "top_features": [
+      {
+        "feature": "EPS1_std",
+        "display_name": "Motor Power Load (EPS1) [std]",
+        "unit": "W",
+        "raw_value": null,
+        "attribution": 5.4263,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "PS1_std",
+        "display_name": "Main Working Pressure (PS1) [std]",
+        "unit": "bar",
+        "raw_value": null,
+        "attribution": 5.16683,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "PS3_std",
+        "display_name": "Circuit Pressure (PS3) [std]",
+        "unit": "bar",
+        "raw_value": null,
+        "attribution": 3.70669,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "SE_std",
+        "display_name": "System Efficiency Factor (SE) [std]",
+        "unit": "%",
+        "raw_value": null,
+        "attribution": 3.39397,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "EPS1_mean",
+        "display_name": "Motor Power Load (EPS1)",
+        "unit": "W",
+        "raw_value": null,
+        "attribution": 2.71692,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "PS6_std",
+        "display_name": "Tank Return Pressure (PS6) [std]",
+        "unit": "bar",
+        "raw_value": null,
+        "attribution": 2.35013,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "FS1_std",
+        "display_name": "Primary Volume Flow (FS1) [std]",
+        "unit": "l/min",
+        "raw_value": null,
+        "attribution": 1.90606,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "PS3_mean",
+        "display_name": "Circuit Pressure (PS3)",
+        "unit": "bar",
+        "raw_value": null,
+        "attribution": 1.82795,
+        "direction": "global_magnitude"
+      }
+    ]
+  },
+  "sample_local_explanation": {
+    "dataset_id": "uci_hydraulic_447",
+    "data_origin_type": "real_physical_sensor_telemetry",
+    "task_name": "accumulator_severe",
+    "model_name": "logistic_regression",
+    "predicted_probability": 0.957,
+    "risk_label": "Critical",
+    "base_value": -5.30256,
+    "evidence_level": "Level 1 \u2014 Predictive Model Attribution (shows which inputs the ML model relied on; does NOT by itself establish causal effect).",
+    "plain_language_summary": "Predicted accumulator_severe risk: 95.7% (Critical). Primary predictive drivers: Circuit Pressure (PS3) [std] (0.8402 bar), Motor Power Load (EPS1) (2370.3233 W).",
+    "top_drivers": [
+      {
+        "feature": "PS3_std",
+        "display_name": "Circuit Pressure (PS3) [std]",
+        "unit": "bar",
+        "raw_value": 0.8402,
+        "attribution": 7.43587,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "EPS1_std",
+        "display_name": "Motor Power Load (EPS1) [std]",
+        "unit": "W",
+        "raw_value": 199.3929,
+        "attribution": -4.66317,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "PS1_std",
+        "display_name": "Main Working Pressure (PS1) [std]",
+        "unit": "bar",
+        "raw_value": 15.2127,
+        "attribution": -4.10284,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "EPS1_mean",
+        "display_name": "Motor Power Load (EPS1)",
+        "unit": "W",
+        "raw_value": 2370.3233,
+        "attribution": 4.046,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "SE_std",
+        "display_name": "System Efficiency Factor (SE) [std]",
+        "unit": "%",
+        "raw_value": 24.0178,
+        "attribution": -2.92792,
+        "direction": "decreases_risk"
+      }
+    ]
+  },
+  "best_model_metrics": {
+    "model_name": "logistic_regression",
+    "roc_auc": 0.9904,
+    "pr_auc": 0.9885,
+    "f1": 0.933,
+    "precision": 0.9731,
+    "recall": 0.896,
+    "balanced_accuracy": 0.9409,
+    "brier_score": 0.0404,
+    "confusion_matrix": {
+      "tn": 344,
+      "fp": 5,
+      "fn": 21,
+      "tp": 181
+    }
+  }
+}

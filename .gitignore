@@ -1,26 +1,10 @@
-# Python
+.venv/
 __pycache__/
 *.pyc
-venv/
-.venv/
-
-# Environment variables
-.env
-.env.*
-
-# IDE
-.vscode/
-
-# Data and model files
-data/
-datasets/
-*.csv
-*.parquet
-*.pkl
+*.pyo
+.pytest_cache/
+data/raw/
+data/processed/
 *.joblib
-*.pt
-*.pth
-
-# System
+.env
 .DS_Store
-Thumbs.db

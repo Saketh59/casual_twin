@@ -1,0 +1,145 @@
+{
+  "global_importance": {
+    "dataset_id": "ai4i_2020",
+    "data_origin_type": "synthetic_benchmark",
+    "task_name": "machine_failure",
+    "model_name": "random_forest",
+    "sample_count": 250,
+    "evidence_level": "Level 1 \u2014 Predictive Model Attribution (shows which inputs the ML model relied on; does NOT by itself establish causal effect).",
+    "top_features": [
+      {
+        "feature": "Torque [Nm]",
+        "display_name": "Spindle Torque",
+        "unit": "Nm",
+        "raw_value": null,
+        "attribution": 0.14153,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "Rotational speed [rpm]",
+        "display_name": "Rotational Speed",
+        "unit": "rpm",
+        "raw_value": null,
+        "attribution": 0.13338,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "Air temperature [K]",
+        "display_name": "Air Temperature",
+        "unit": "K",
+        "raw_value": null,
+        "attribution": 0.11237,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "Tool wear [min]",
+        "display_name": "Cumulative Tool Wear",
+        "unit": "min",
+        "raw_value": null,
+        "attribution": 0.09332,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "Process temperature [K]",
+        "display_name": "Process Temperature",
+        "unit": "K",
+        "raw_value": null,
+        "attribution": 0.03051,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "Type_L",
+        "display_name": "Product Quality Variant (L)",
+        "unit": "category",
+        "raw_value": null,
+        "attribution": 0.00743,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "Type_M",
+        "display_name": "Product Quality Variant (M)",
+        "unit": "category",
+        "raw_value": null,
+        "attribution": 0.00553,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "Type_H",
+        "display_name": "Product Quality Variant (H)",
+        "unit": "category",
+        "raw_value": null,
+        "attribution": 0.00179,
+        "direction": "global_magnitude"
+      }
+    ]
+  },
+  "sample_local_explanation": {
+    "dataset_id": "ai4i_2020",
+    "data_origin_type": "synthetic_benchmark",
+    "task_name": "machine_failure",
+    "model_name": "random_forest",
+    "predicted_probability": 0.7022,
+    "risk_label": "High Risk",
+    "base_value": 0.5,
+    "evidence_level": "Level 1 \u2014 Predictive Model Attribution (shows which inputs the ML model relied on; does NOT by itself establish causal effect).",
+    "plain_language_summary": "Predicted machine_failure risk: 70.2% (High Risk). Primary predictive drivers: Cumulative Tool Wear (212.0 min), Spindle Torque (60.1 Nm), Rotational Speed (1372.0 rpm).",
+    "top_drivers": [
+      {
+        "feature": "Tool wear [min]",
+        "display_name": "Cumulative Tool Wear",
+        "unit": "min",
+        "raw_value": 212.0,
+        "attribution": 0.23301,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "Air temperature [K]",
+        "display_name": "Air Temperature",
+        "unit": "K",
+        "raw_value": 300.6,
+        "attribution": -0.16019,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "Torque [Nm]",
+        "display_name": "Spindle Torque",
+        "unit": "Nm",
+        "raw_value": 60.1,
+        "attribution": 0.14042,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "Process temperature [K]",
+        "display_name": "Process Temperature",
+        "unit": "K",
+        "raw_value": 311.9,
+        "attribution": -0.08959,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "Rotational speed [rpm]",
+        "display_name": "Rotational Speed",
+        "unit": "rpm",
+        "raw_value": 1372.0,
+        "attribution": 0.04821,
+        "direction": "increases_risk"
+      }
+    ]
+  },
+  "best_model_metrics": {
+    "model_name": "random_forest",
+    "roc_auc": 0.9651,
+    "pr_auc": 0.736,
+    "f1": 0.6098,
+    "precision": 0.9259,
+    "recall": 0.4545,
+    "balanced_accuracy": 0.7269,
+    "brier_score": 0.0112,
+    "confusion_matrix": {
+      "tn": 2443,
+      "fp": 2,
+      "fn": 30,
+      "tp": 25
+    }
+  }
+}

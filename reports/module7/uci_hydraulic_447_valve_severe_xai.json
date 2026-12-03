@@ -1,0 +1,145 @@
+{
+  "global_importance": {
+    "dataset_id": "uci_hydraulic_447",
+    "data_origin_type": "real_physical_sensor_telemetry",
+    "task_name": "valve_severe",
+    "model_name": "hist_gradient_boosting",
+    "sample_count": 250,
+    "evidence_level": "Level 1 \u2014 Predictive Model Attribution (shows which inputs the ML model relied on; does NOT by itself establish causal effect).",
+    "top_features": [
+      {
+        "feature": "SE_mean",
+        "display_name": "System Efficiency Factor (SE)",
+        "unit": "%",
+        "raw_value": null,
+        "attribution": 3.08874,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "PS2_std",
+        "display_name": "Secondary Pressure (PS2) [std]",
+        "unit": "bar",
+        "raw_value": null,
+        "attribution": 2.56428,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "FS1_max",
+        "display_name": "Primary Volume Flow (FS1) [max]",
+        "unit": "l/min",
+        "raw_value": null,
+        "attribution": 1.79622,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "PS2_mean",
+        "display_name": "Secondary Pressure (PS2)",
+        "unit": "bar",
+        "raw_value": null,
+        "attribution": 1.65772,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "PS1_std",
+        "display_name": "Main Working Pressure (PS1) [std]",
+        "unit": "bar",
+        "raw_value": null,
+        "attribution": 1.00073,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "SE_std",
+        "display_name": "System Efficiency Factor (SE) [std]",
+        "unit": "%",
+        "raw_value": null,
+        "attribution": 0.94346,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "TS1_std",
+        "display_name": "Cooler Oil Temperature (TS1) [std]",
+        "unit": "\u00b0C",
+        "raw_value": null,
+        "attribution": 0.1002,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "TS1_min",
+        "display_name": "Cooler Oil Temperature (TS1) [min]",
+        "unit": "\u00b0C",
+        "raw_value": null,
+        "attribution": 0.0984,
+        "direction": "global_magnitude"
+      }
+    ]
+  },
+  "sample_local_explanation": {
+    "dataset_id": "uci_hydraulic_447",
+    "data_origin_type": "real_physical_sensor_telemetry",
+    "task_name": "valve_severe",
+    "model_name": "hist_gradient_boosting",
+    "predicted_probability": 0.846,
+    "risk_label": "Critical",
+    "base_value": -7.33776,
+    "evidence_level": "Level 1 \u2014 Predictive Model Attribution (shows which inputs the ML model relied on; does NOT by itself establish causal effect).",
+    "plain_language_summary": "Predicted valve_severe risk: 84.6% (Critical). Primary predictive drivers: Secondary Pressure (PS2) (105.1458 bar), Primary Volume Flow (FS1) [max] (20.479 l/min), System Efficiency Factor (SE) (56.6581 %).",
+    "top_drivers": [
+      {
+        "feature": "PS2_mean",
+        "display_name": "Secondary Pressure (PS2)",
+        "unit": "bar",
+        "raw_value": 105.1458,
+        "attribution": 3.35298,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "FS1_max",
+        "display_name": "Primary Volume Flow (FS1) [max]",
+        "unit": "l/min",
+        "raw_value": 20.479,
+        "attribution": 2.52715,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "SE_mean",
+        "display_name": "System Efficiency Factor (SE)",
+        "unit": "%",
+        "raw_value": 56.6581,
+        "attribution": 2.39378,
+        "direction": "increases_risk"
+      },
+      {
+        "feature": "PS2_std",
+        "display_name": "Secondary Pressure (PS2) [std]",
+        "unit": "bar",
+        "raw_value": 46.1322,
+        "attribution": -2.02812,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "SE_std",
+        "display_name": "System Efficiency Factor (SE) [std]",
+        "unit": "%",
+        "raw_value": 23.5426,
+        "attribution": 1.65372,
+        "direction": "increases_risk"
+      }
+    ]
+  },
+  "best_model_metrics": {
+    "model_name": "hist_gradient_boosting",
+    "roc_auc": 0.997,
+    "pr_auc": 0.9845,
+    "f1": 0.9302,
+    "precision": 0.9756,
+    "recall": 0.8889,
+    "balanced_accuracy": 0.9423,
+    "brier_score": 0.0169,
+    "confusion_matrix": {
+      "tn": 460,
+      "fp": 2,
+      "fn": 10,
+      "tp": 80
+    }
+  }
+}

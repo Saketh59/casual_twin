@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "causaltwin"
+version = "0.1.0"
+description = "CausalTwin: Explainable, causality-oriented industrial predictive maintenance and decision support."
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]

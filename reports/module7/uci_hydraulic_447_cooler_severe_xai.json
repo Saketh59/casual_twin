@@ -1,0 +1,145 @@
+{
+  "global_importance": {
+    "dataset_id": "uci_hydraulic_447",
+    "data_origin_type": "real_physical_sensor_telemetry",
+    "task_name": "cooler_severe",
+    "model_name": "random_forest",
+    "sample_count": 250,
+    "evidence_level": "Level 1 \u2014 Predictive Model Attribution (shows which inputs the ML model relied on; does NOT by itself establish causal effect).",
+    "top_features": [
+      {
+        "feature": "CE_mean",
+        "display_name": "Cooling Efficiency (CE)",
+        "unit": "%",
+        "raw_value": null,
+        "attribution": 0.05131,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "TS4_min",
+        "display_name": "Ambient / Circuit Temp (TS4) [min]",
+        "unit": "\u00b0C",
+        "raw_value": null,
+        "attribution": 0.04764,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "CP_mean",
+        "display_name": "Cooling Power (CP)",
+        "unit": "kW",
+        "raw_value": null,
+        "attribution": 0.04616,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "TS4_max",
+        "display_name": "Ambient / Circuit Temp (TS4) [max]",
+        "unit": "\u00b0C",
+        "raw_value": null,
+        "attribution": 0.03789,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "CE_max",
+        "display_name": "Cooling Efficiency (CE) [max]",
+        "unit": "%",
+        "raw_value": null,
+        "attribution": 0.03552,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "CP_min",
+        "display_name": "Cooling Power (CP) [min]",
+        "unit": "kW",
+        "raw_value": null,
+        "attribution": 0.03473,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "TS4_mean",
+        "display_name": "Ambient / Circuit Temp (TS4)",
+        "unit": "\u00b0C",
+        "raw_value": null,
+        "attribution": 0.02717,
+        "direction": "global_magnitude"
+      },
+      {
+        "feature": "CP_max",
+        "display_name": "Cooling Power (CP) [max]",
+        "unit": "kW",
+        "raw_value": null,
+        "attribution": 0.02542,
+        "direction": "global_magnitude"
+      }
+    ]
+  },
+  "sample_local_explanation": {
+    "dataset_id": "uci_hydraulic_447",
+    "data_origin_type": "real_physical_sensor_telemetry",
+    "task_name": "cooler_severe",
+    "model_name": "random_forest",
+    "predicted_probability": 0.0574,
+    "risk_label": "Healthy",
+    "base_value": 0.5,
+    "evidence_level": "Level 1 \u2014 Predictive Model Attribution (shows which inputs the ML model relied on; does NOT by itself establish causal effect).",
+    "plain_language_summary": "Predicted cooler_severe risk: 5.7% (Healthy). No strong risk-increasing drivers detected.",
+    "top_drivers": [
+      {
+        "feature": "CE_mean",
+        "display_name": "Cooling Efficiency (CE)",
+        "unit": "%",
+        "raw_value": 39.6013,
+        "attribution": -0.0588,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "CP_mean",
+        "display_name": "Cooling Power (CP)",
+        "unit": "kW",
+        "raw_value": 1.8627,
+        "attribution": -0.05383,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "TS4_min",
+        "display_name": "Ambient / Circuit Temp (TS4) [min]",
+        "unit": "\u00b0C",
+        "raw_value": 30.363,
+        "attribution": -0.05147,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "TS4_max",
+        "display_name": "Ambient / Circuit Temp (TS4) [max]",
+        "unit": "\u00b0C",
+        "raw_value": 33.594,
+        "attribution": -0.03846,
+        "direction": "decreases_risk"
+      },
+      {
+        "feature": "CE_max",
+        "display_name": "Cooling Efficiency (CE) [max]",
+        "unit": "%",
+        "raw_value": 47.438,
+        "attribution": -0.03815,
+        "direction": "decreases_risk"
+      }
+    ]
+  },
+  "best_model_metrics": {
+    "model_name": "random_forest",
+    "roc_auc": 1.0,
+    "pr_auc": 1.0,
+    "f1": 0.6709,
+    "precision": 1.0,
+    "recall": 0.5048,
+    "balanced_accuracy": 0.7524,
+    "brier_score": 0.0734,
+    "confusion_matrix": {
+      "tn": 368,
+      "fp": 0,
+      "fn": 104,
+      "tp": 106
+    }
+  }
+}

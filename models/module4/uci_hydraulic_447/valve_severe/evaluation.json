@@ -1,0 +1,72 @@
+{
+  "dataset_id": "uci_hydraulic_447",
+  "data_origin_type": "real_physical_sensor_telemetry",
+  "task_name": "valve_severe",
+  "target_description": "Valve near-total failure (valve_condition == 73)",
+  "compatibility_status": "Supported",
+  "split_strategy": "StratifiedGroupKFold (4-fold, fold 0 holdout) grouped by 194 experimental condition blocks",
+  "train_size": 1653,
+  "test_size": 552,
+  "train_positive_rate": 0.1633,
+  "test_positive_rate": 0.163,
+  "excluded_columns": [
+    "cycle_id",
+    "cooler_condition",
+    "valve_condition",
+    "pump_leakage",
+    "accumulator_bar",
+    "stable_flag"
+  ],
+  "best_model_name": "hist_gradient_boosting",
+  "models": [
+    {
+      "model_name": "logistic_regression",
+      "roc_auc": 0.9763,
+      "pr_auc": 0.7976,
+      "f1": 0.7946,
+      "precision": 0.6642,
+      "recall": 0.9889,
+      "balanced_accuracy": 0.9457,
+      "brier_score": 0.0652,
+      "confusion_matrix": {
+        "tn": 417,
+        "fp": 45,
+        "fn": 1,
+        "tp": 89
+      }
+    },
+    {
+      "model_name": "random_forest",
+      "roc_auc": 0.9953,
+      "pr_auc": 0.9791,
+      "f1": 0.7947,
+      "precision": 0.9836,
+      "recall": 0.6667,
+      "balanced_accuracy": 0.8323,
+      "brier_score": 0.0392,
+      "confusion_matrix": {
+        "tn": 461,
+        "fp": 1,
+        "fn": 30,
+        "tp": 60
+      }
+    },
+    {
+      "model_name": "hist_gradient_boosting",
+      "roc_auc": 0.997,
+      "pr_auc": 0.9845,
+      "f1": 0.9302,
+      "precision": 0.9756,
+      "recall": 0.8889,
+      "balanced_accuracy": 0.9423,
+      "brier_score": 0.0169,
+      "confusion_matrix": {
+        "tn": 460,
+        "fp": 2,
+        "fn": 10,
+        "tp": 80
+      }
+    }
+  ],
+  "trained_at_utc": "2026-12-03T07:08:34.803142+00:00"
+}

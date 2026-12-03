@@ -1,0 +1,1176 @@
+{
+  "dataset_id": "tep_benchmark",
+  "data_origin_type": "process_simulation_benchmark",
+  "summary": {
+    "method": "PCA T^2 & SPE Detection + 22-Class RandomForest Fault Diagnosis",
+    "pca_components_retained": 31,
+    "d00_te_false_alarm_rate_spe": 0.075,
+    "d00_te_false_alarm_rate_t2": 0.0083,
+    "active_fault_macro_f1": 0.6314,
+    "active_fault_balanced_accuracy": 0.6318
+  },
+  "per_fault_metrics": [
+    {
+      "fault_id": 1,
+      "pca_spe_detection_rate": 0.9988,
+      "pca_t2_detection_rate": 0.9925,
+      "detection_delay_minutes": 3,
+      "diagnosis_recall": 0.99,
+      "top_spe_contributor": "XMEAS_29 (Measured Variable 29)"
+    },
+    {
+      "fault_id": 2,
+      "pca_spe_detection_rate": 0.9912,
+      "pca_t2_detection_rate": 0.9825,
+      "detection_delay_minutes": 30,
+      "diagnosis_recall": 0.9825,
+      "top_spe_contributor": "XMEAS_30 (Measured Variable 30)"
+    },
+    {
+      "fault_id": 3,
+      "pca_spe_detection_rate": 0.0975,
+      "pca_t2_detection_rate": 0.01,
+      "detection_delay_minutes": 153,
+      "diagnosis_recall": 0.1837,
+      "top_spe_contributor": "XMEAS_33 (Measured Variable 33)"
+    },
+    {
+      "fault_id": 4,
+      "pca_spe_detection_rate": 1.0,
+      "pca_t2_detection_rate": 0.3613,
+      "detection_delay_minutes": 0,
+      "diagnosis_recall": 0.975,
+      "top_spe_contributor": "XMV_10 (Reactor Cooling Water Flow Valve)"
+    },
+    {
+      "fault_id": 5,
+      "pca_spe_detection_rate": 0.3412,
+      "pca_t2_detection_rate": 0.2462,
+      "detection_delay_minutes": 0,
+      "diagnosis_recall": 0.625,
+      "top_spe_contributor": "XMEAS_38 (Measured Variable 38)"
+    },
+    {
+      "fault_id": 6,
+      "pca_spe_detection_rate": 1.0,
+      "pca_t2_detection_rate": 0.99,
+      "detection_delay_minutes": 0,
+      "diagnosis_recall": 0.9975,
+      "top_spe_contributor": "XMEAS_9 (Reactor Temperature)"
+    },
+    {
+      "fault_id": 7,
+      "pca_spe_detection_rate": 1.0,
+      "pca_t2_detection_rate": 1.0,
+      "detection_delay_minutes": 0,
+      "diagnosis_recall": 0.9975,
+      "top_spe_contributor": "XMEAS_4 (Measured Variable 4)"
+    },
+    {
+      "fault_id": 8,
+      "pca_spe_detection_rate": 0.9688,
+      "pca_t2_detection_rate": 0.9725,
+      "detection_delay_minutes": 48,
+      "diagnosis_recall": 0.6012,
+      "top_spe_contributor": "XMEAS_16 (Measured Variable 16)"
+    },
+    {
+      "fault_id": 9,
+      "pca_spe_detection_rate": 0.0825,
+      "pca_t2_detection_rate": 0.0163,
+      "detection_delay_minutes": 12,
+      "diagnosis_recall": 0.185,
+      "top_spe_contributor": "XMEAS_33 (Measured Variable 33)"
+    },
+    {
+      "fault_id": 10,
+      "pca_spe_detection_rate": 0.61,
+      "pca_t2_detection_rate": 0.3862,
+      "detection_delay_minutes": 102,
+      "diagnosis_recall": 0.4425,
+      "top_spe_contributor": "XMEAS_18 (Stripper Temperature)"
+    },
+    {
+      "fault_id": 11,
+      "pca_spe_detection_rate": 0.6587,
+      "pca_t2_detection_rate": 0.4763,
+      "detection_delay_minutes": 18,
+      "diagnosis_recall": 0.665,
+      "top_spe_contributor": "XMV_10 (Reactor Cooling Water Flow Valve)"
+    },
+    {
+      "fault_id": 12,
+      "pca_spe_detection_rate": 0.9738,
+      "pca_t2_detection_rate": 0.985,
+      "detection_delay_minutes": 6,
+      "diagnosis_recall": 0.7588,
+      "top_spe_contributor": "XMEAS_38 (Measured Variable 38)"
+    },
+    {
+      "fault_id": 13,
+      "pca_spe_detection_rate": 0.9525,
+      "pca_t2_detection_rate": 0.9513,
+      "detection_delay_minutes": 108,
+      "diagnosis_recall": 0.2075,
+      "top_spe_contributor": "XMEAS_16 (Measured Variable 16)"
+    },
+    {
+      "fault_id": 14,
+      "pca_spe_detection_rate": 0.985,
+      "pca_t2_detection_rate": 1.0,
+      "detection_delay_minutes": 0,
+      "diagnosis_recall": 0.9513,
+      "top_spe_contributor": "XMEAS_21 (Reactor Cooling Water Outlet Temp)"
+    },
+    {
+      "fault_id": 15,
+      "pca_spe_detection_rate": 0.1275,
+      "pca_t2_detection_rate": 0.0175,
+      "detection_delay_minutes": 702,
+      "diagnosis_recall": 0.18,
+      "top_spe_contributor": "XMEAS_33 (Measured Variable 33)"
+    },
+    {
+      "fault_id": 16,
+      "pca_spe_detection_rate": 0.5637,
+      "pca_t2_detection_rate": 0.1775,
+      "detection_delay_minutes": 42,
+      "diagnosis_recall": 0.4688,
+      "top_spe_contributor": "XMV_9 (Manipulated Valve 9)"
+    },
+    {
+      "fault_id": 17,
+      "pca_spe_detection_rate": 0.9688,
+      "pca_t2_detection_rate": 0.7812,
+      "detection_delay_minutes": 51,
+      "diagnosis_recall": 0.9213,
+      "top_spe_contributor": "XMEAS_21 (Reactor Cooling Water Outlet Temp)"
+    },
+    {
+      "fault_id": 18,
+      "pca_spe_detection_rate": 0.9113,
+      "pca_t2_detection_rate": 0.8925,
+      "detection_delay_minutes": 234,
+      "diagnosis_recall": 0.8525,
+      "top_spe_contributor": "XMV_5 (Manipulated Valve 5)"
+    },
+    {
+      "fault_id": 19,
+      "pca_spe_detection_rate": 0.3187,
+      "pca_t2_detection_rate": 0.0525,
+      "detection_delay_minutes": 27,
+      "diagnosis_recall": 0.8137,
+      "top_spe_contributor": "XMV_5 (Manipulated Valve 5)"
+    },
+    {
+      "fault_id": 20,
+      "pca_spe_detection_rate": 0.6338,
+      "pca_t2_detection_rate": 0.3262,
+      "detection_delay_minutes": 240,
+      "diagnosis_recall": 0.6362,
+      "top_spe_contributor": "XMV_5 (Manipulated Valve 5)"
+    },
+    {
+      "fault_id": 21,
+      "pca_spe_detection_rate": 0.5913,
+      "pca_t2_detection_rate": 0.3613,
+      "detection_delay_minutes": 714,
+      "diagnosis_recall": 0.2587,
+      "top_spe_contributor": "XMEAS_16 (Measured Variable 16)"
+    }
+  ],
+  "fault_signatures": {
+    "fault_1": [
+      {
+        "channel": "XMEAS_1",
+        "label": "A Feed Flow (Stream 1)",
+        "unit": "kscmh",
+        "baseline_mean": 0.2511,
+        "fault_mean": 0.7601,
+        "effect_size_z": 6.58,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMV_3",
+        "label": "Manipulated Valve 3",
+        "unit": "%",
+        "baseline_mean": 24.7213,
+        "fault_mean": 74.7582,
+        "effect_size_z": 6.57,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_4",
+        "label": "Measured Variable 4",
+        "unit": "process unit",
+        "baseline_mean": 9.3443,
+        "fault_mean": 8.7992,
+        "effect_size_z": -3.19,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMV_4",
+        "label": "Manipulated Valve 4",
+        "unit": "%",
+        "baseline_mean": 61.3224,
+        "fault_mean": 57.6422,
+        "effect_size_z": -2.35,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_18",
+        "label": "Stripper Temperature",
+        "unit": "\u00b0C",
+        "baseline_mean": 65.7207,
+        "fault_mean": 68.069,
+        "effect_size_z": 1.98,
+        "direction": "elevated"
+      }
+    ],
+    "fault_2": [
+      {
+        "channel": "XMEAS_10",
+        "label": "Measured Variable 10",
+        "unit": "process unit",
+        "baseline_mean": 0.3376,
+        "fault_mean": 0.6847,
+        "effect_size_z": 6.33,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMV_6",
+        "label": "Manipulated Valve 6",
+        "unit": "%",
+        "baseline_mean": 40.0818,
+        "fault_mean": 81.5095,
+        "effect_size_z": 6.32,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_22",
+        "label": "Separator Cooling Water Outlet Temp",
+        "unit": "\u00b0C",
+        "baseline_mean": 77.2868,
+        "fault_mean": 78.9817,
+        "effect_size_z": 3.96,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_28",
+        "label": "Measured Variable 28",
+        "unit": "process unit",
+        "baseline_mean": 1.6536,
+        "fault_mean": 1.0955,
+        "effect_size_z": -3.8,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_34",
+        "label": "Measured Variable 34",
+        "unit": "process unit",
+        "baseline_mean": 2.2591,
+        "fault_mean": 1.5143,
+        "effect_size_z": -3.71,
+        "direction": "depressed"
+      }
+    ],
+    "fault_3": [
+      {
+        "channel": "XMEAS_21",
+        "label": "Reactor Cooling Water Outlet Temp",
+        "unit": "\u00b0C",
+        "baseline_mean": 94.6024,
+        "fault_mean": 94.5693,
+        "effect_size_z": -0.25,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_40",
+        "label": "Measured Variable 40",
+        "unit": "process unit",
+        "baseline_mean": 53.6473,
+        "fault_mean": 53.7717,
+        "effect_size_z": 0.25,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_19",
+        "label": "Measured Variable 19",
+        "unit": "process unit",
+        "baseline_mean": 230.2822,
+        "fault_mean": 232.6763,
+        "effect_size_z": 0.22,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMV_9",
+        "label": "Manipulated Valve 9",
+        "unit": "%",
+        "baseline_mean": 47.4612,
+        "fault_mean": 48.0851,
+        "effect_size_z": 0.22,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_18",
+        "label": "Stripper Temperature",
+        "unit": "\u00b0C",
+        "baseline_mean": 65.7207,
+        "fault_mean": 65.8108,
+        "effect_size_z": 0.21,
+        "direction": "elevated"
+      }
+    ],
+    "fault_4": [
+      {
+        "channel": "XMV_10",
+        "label": "Reactor Cooling Water Flow Valve",
+        "unit": "%",
+        "baseline_mean": 41.0947,
+        "fault_mean": 44.8922,
+        "effect_size_z": 7.34,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_29",
+        "label": "Measured Variable 29",
+        "unit": "process unit",
+        "baseline_mean": 33.0015,
+        "fault_mean": 32.89,
+        "effect_size_z": -0.34,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_40",
+        "label": "Measured Variable 40",
+        "unit": "process unit",
+        "baseline_mean": 53.6473,
+        "fault_mean": 53.7847,
+        "effect_size_z": 0.27,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_25",
+        "label": "Measured Variable 25",
+        "unit": "process unit",
+        "baseline_mean": 26.3831,
+        "fault_mean": 26.4334,
+        "effect_size_z": 0.17,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_31",
+        "label": "Measured Variable 31",
+        "unit": "process unit",
+        "baseline_mean": 24.0195,
+        "fault_mean": 24.0598,
+        "effect_size_z": 0.11,
+        "direction": "elevated"
+      }
+    ],
+    "fault_5": [
+      {
+        "channel": "XMV_11",
+        "label": "Condenser Cooling Water Flow Valve",
+        "unit": "%",
+        "baseline_mean": 18.2159,
+        "fault_mean": 20.8444,
+        "effect_size_z": 1.75,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_40",
+        "label": "Measured Variable 40",
+        "unit": "process unit",
+        "baseline_mean": 53.6473,
+        "fault_mean": 53.8023,
+        "effect_size_z": 0.3,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_29",
+        "label": "Measured Variable 29",
+        "unit": "process unit",
+        "baseline_mean": 33.0015,
+        "fault_mean": 32.8887,
+        "effect_size_z": -0.2,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_3",
+        "label": "Measured Variable 3",
+        "unit": "process unit",
+        "baseline_mean": 4511.5172,
+        "fault_mean": 4503.0635,
+        "effect_size_z": -0.16,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_22",
+        "label": "Separator Cooling Water Outlet Temp",
+        "unit": "\u00b0C",
+        "baseline_mean": 77.2868,
+        "fault_mean": 77.3388,
+        "effect_size_z": 0.16,
+        "direction": "elevated"
+      }
+    ],
+    "fault_6": [
+      {
+        "channel": "XMV_3",
+        "label": "Manipulated Valve 3",
+        "unit": "%",
+        "baseline_mean": 24.7213,
+        "fault_mean": 99.0456,
+        "effect_size_z": 14.72,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_1",
+        "label": "A Feed Flow (Stream 1)",
+        "unit": "kscmh",
+        "baseline_mean": 0.2511,
+        "fault_mean": 0.0,
+        "effect_size_z": -14.18,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_20",
+        "label": "Compressor Work",
+        "unit": "kW",
+        "baseline_mean": 341.4695,
+        "fault_mean": 308.9998,
+        "effect_size_z": -6.97,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_29",
+        "label": "Measured Variable 29",
+        "unit": "process unit",
+        "baseline_mean": 33.0015,
+        "fault_mean": 22.1684,
+        "effect_size_z": -5.87,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_23",
+        "label": "Measured Variable 23",
+        "unit": "process unit",
+        "baseline_mean": 32.1825,
+        "fault_mean": 25.041,
+        "effect_size_z": -5.84,
+        "direction": "depressed"
+      }
+    ],
+    "fault_7": [
+      {
+        "channel": "XMV_4",
+        "label": "Manipulated Valve 4",
+        "unit": "%",
+        "baseline_mean": 61.3224,
+        "fault_mean": 76.6413,
+        "effect_size_z": 7.48,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMV_9",
+        "label": "Manipulated Valve 9",
+        "unit": "%",
+        "baseline_mean": 47.4612,
+        "fault_mean": 50.4084,
+        "effect_size_z": 0.27,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_19",
+        "label": "Measured Variable 19",
+        "unit": "process unit",
+        "baseline_mean": 230.2822,
+        "fault_mean": 238.5942,
+        "effect_size_z": 0.21,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_18",
+        "label": "Stripper Temperature",
+        "unit": "\u00b0C",
+        "baseline_mean": 65.7207,
+        "fault_mean": 66.0259,
+        "effect_size_z": 0.19,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_34",
+        "label": "Measured Variable 34",
+        "unit": "process unit",
+        "baseline_mean": 2.2591,
+        "fault_mean": 2.2667,
+        "effect_size_z": 0.19,
+        "direction": "elevated"
+      }
+    ],
+    "fault_8": [
+      {
+        "channel": "XMV_9",
+        "label": "Manipulated Valve 9",
+        "unit": "%",
+        "baseline_mean": 47.4612,
+        "fault_mean": 50.5248,
+        "effect_size_z": 0.28,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_19",
+        "label": "Measured Variable 19",
+        "unit": "process unit",
+        "baseline_mean": 230.2822,
+        "fault_mean": 239.059,
+        "effect_size_z": 0.22,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_18",
+        "label": "Stripper Temperature",
+        "unit": "\u00b0C",
+        "baseline_mean": 65.7207,
+        "fault_mean": 66.0214,
+        "effect_size_z": 0.18,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_23",
+        "label": "Measured Variable 23",
+        "unit": "process unit",
+        "baseline_mean": 32.1825,
+        "fault_mean": 32.3236,
+        "effect_size_z": 0.16,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMV_6",
+        "label": "Manipulated Valve 6",
+        "unit": "%",
+        "baseline_mean": 40.0818,
+        "fault_mean": 38.9616,
+        "effect_size_z": -0.15,
+        "direction": "depressed"
+      }
+    ],
+    "fault_9": [
+      {
+        "channel": "XMEAS_34",
+        "label": "Measured Variable 34",
+        "unit": "process unit",
+        "baseline_mean": 2.2591,
+        "fault_mean": 2.2692,
+        "effect_size_z": 0.38,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_28",
+        "label": "Measured Variable 28",
+        "unit": "process unit",
+        "baseline_mean": 1.6536,
+        "fault_mean": 1.6612,
+        "effect_size_z": 0.3,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMV_9",
+        "label": "Manipulated Valve 9",
+        "unit": "%",
+        "baseline_mean": 47.4612,
+        "fault_mean": 48.1884,
+        "effect_size_z": 0.29,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_18",
+        "label": "Stripper Temperature",
+        "unit": "\u00b0C",
+        "baseline_mean": 65.7207,
+        "fault_mean": 65.8314,
+        "effect_size_z": 0.27,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_19",
+        "label": "Measured Variable 19",
+        "unit": "process unit",
+        "baseline_mean": 230.2822,
+        "fault_mean": 232.9387,
+        "effect_size_z": 0.27,
+        "direction": "elevated"
+      }
+    ],
+    "fault_10": [
+      {
+        "channel": "XMEAS_40",
+        "label": "Measured Variable 40",
+        "unit": "process unit",
+        "baseline_mean": 53.6473,
+        "fault_mean": 53.7542,
+        "effect_size_z": 0.21,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMV_9",
+        "label": "Manipulated Valve 9",
+        "unit": "%",
+        "baseline_mean": 47.4612,
+        "fault_mean": 48.1544,
+        "effect_size_z": 0.14,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_19",
+        "label": "Measured Variable 19",
+        "unit": "process unit",
+        "baseline_mean": 230.2822,
+        "fault_mean": 232.7262,
+        "effect_size_z": 0.12,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_29",
+        "label": "Measured Variable 29",
+        "unit": "process unit",
+        "baseline_mean": 33.0015,
+        "fault_mean": 32.9576,
+        "effect_size_z": -0.09,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_34",
+        "label": "Measured Variable 34",
+        "unit": "process unit",
+        "baseline_mean": 2.2591,
+        "fault_mean": 2.2617,
+        "effect_size_z": 0.09,
+        "direction": "elevated"
+      }
+    ],
+    "fault_11": [
+      {
+        "channel": "XMV_10",
+        "label": "Reactor Cooling Water Flow Valve",
+        "unit": "%",
+        "baseline_mean": 41.0947,
+        "fault_mean": 41.762,
+        "effect_size_z": 0.23,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_34",
+        "label": "Measured Variable 34",
+        "unit": "process unit",
+        "baseline_mean": 2.2591,
+        "fault_mean": 2.2649,
+        "effect_size_z": 0.21,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_19",
+        "label": "Measured Variable 19",
+        "unit": "process unit",
+        "baseline_mean": 230.2822,
+        "fault_mean": 232.5208,
+        "effect_size_z": 0.2,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_28",
+        "label": "Measured Variable 28",
+        "unit": "process unit",
+        "baseline_mean": 1.6536,
+        "fault_mean": 1.6588,
+        "effect_size_z": 0.2,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMV_9",
+        "label": "Manipulated Valve 9",
+        "unit": "%",
+        "baseline_mean": 47.4612,
+        "fault_mean": 48.035,
+        "effect_size_z": 0.19,
+        "direction": "elevated"
+      }
+    ],
+    "fault_12": [
+      {
+        "channel": "XMV_9",
+        "label": "Manipulated Valve 9",
+        "unit": "%",
+        "baseline_mean": 47.4612,
+        "fault_mean": 52.7712,
+        "effect_size_z": 0.44,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_19",
+        "label": "Measured Variable 19",
+        "unit": "process unit",
+        "baseline_mean": 230.2822,
+        "fault_mean": 247.4988,
+        "effect_size_z": 0.39,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_18",
+        "label": "Stripper Temperature",
+        "unit": "\u00b0C",
+        "baseline_mean": 65.7207,
+        "fault_mean": 66.2513,
+        "effect_size_z": 0.28,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_28",
+        "label": "Measured Variable 28",
+        "unit": "process unit",
+        "baseline_mean": 1.6536,
+        "fault_mean": 1.6601,
+        "effect_size_z": 0.15,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_32",
+        "label": "Measured Variable 32",
+        "unit": "process unit",
+        "baseline_mean": 1.2516,
+        "fault_mean": 1.267,
+        "effect_size_z": 0.1,
+        "direction": "elevated"
+      }
+    ],
+    "fault_13": [
+      {
+        "channel": "XMEAS_2",
+        "label": "Measured Variable 2",
+        "unit": "process unit",
+        "baseline_mean": 3663.5378,
+        "fault_mean": 3642.1906,
+        "effect_size_z": -0.42,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMV_1",
+        "label": "Manipulated Valve 1",
+        "unit": "%",
+        "baseline_mean": 63.0311,
+        "fault_mean": 62.6928,
+        "effect_size_z": -0.39,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_32",
+        "label": "Measured Variable 32",
+        "unit": "process unit",
+        "baseline_mean": 1.2516,
+        "fault_mean": 1.3223,
+        "effect_size_z": 0.36,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_40",
+        "label": "Measured Variable 40",
+        "unit": "process unit",
+        "baseline_mean": 53.6473,
+        "fault_mean": 53.469,
+        "effect_size_z": -0.26,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_41",
+        "label": "Measured Variable 41",
+        "unit": "process unit",
+        "baseline_mean": 43.8894,
+        "fault_mean": 44.0792,
+        "effect_size_z": 0.26,
+        "direction": "elevated"
+      }
+    ],
+    "fault_14": [
+      {
+        "channel": "XMEAS_19",
+        "label": "Measured Variable 19",
+        "unit": "process unit",
+        "baseline_mean": 230.2822,
+        "fault_mean": 233.5842,
+        "effect_size_z": 0.4,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMV_9",
+        "label": "Manipulated Valve 9",
+        "unit": "%",
+        "baseline_mean": 47.4612,
+        "fault_mean": 48.3026,
+        "effect_size_z": 0.39,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_18",
+        "label": "Stripper Temperature",
+        "unit": "\u00b0C",
+        "baseline_mean": 65.7207,
+        "fault_mean": 65.8482,
+        "effect_size_z": 0.37,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_34",
+        "label": "Measured Variable 34",
+        "unit": "process unit",
+        "baseline_mean": 2.2591,
+        "fault_mean": 2.2659,
+        "effect_size_z": 0.26,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_29",
+        "label": "Measured Variable 29",
+        "unit": "process unit",
+        "baseline_mean": 33.0015,
+        "fault_mean": 32.9264,
+        "effect_size_z": -0.23,
+        "direction": "depressed"
+      }
+    ],
+    "fault_15": [
+      {
+        "channel": "XMEAS_19",
+        "label": "Measured Variable 19",
+        "unit": "process unit",
+        "baseline_mean": 230.2822,
+        "fault_mean": 234.8165,
+        "effect_size_z": 0.42,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMV_9",
+        "label": "Manipulated Valve 9",
+        "unit": "%",
+        "baseline_mean": 47.4612,
+        "fault_mean": 48.6291,
+        "effect_size_z": 0.41,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_18",
+        "label": "Stripper Temperature",
+        "unit": "\u00b0C",
+        "baseline_mean": 65.7207,
+        "fault_mean": 65.8876,
+        "effect_size_z": 0.37,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_29",
+        "label": "Measured Variable 29",
+        "unit": "process unit",
+        "baseline_mean": 33.0015,
+        "fault_mean": 32.9232,
+        "effect_size_z": -0.25,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMV_5",
+        "label": "Manipulated Valve 5",
+        "unit": "%",
+        "baseline_mean": 22.2523,
+        "fault_mean": 22.1804,
+        "effect_size_z": -0.15,
+        "direction": "depressed"
+      }
+    ],
+    "fault_16": [
+      {
+        "channel": "XMV_9",
+        "label": "Manipulated Valve 9",
+        "unit": "%",
+        "baseline_mean": 47.4612,
+        "fault_mean": 50.4651,
+        "effect_size_z": 0.72,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_34",
+        "label": "Measured Variable 34",
+        "unit": "process unit",
+        "baseline_mean": 2.2591,
+        "fault_mean": 2.2664,
+        "effect_size_z": 0.26,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_37",
+        "label": "Measured Variable 37",
+        "unit": "process unit",
+        "baseline_mean": 0.0172,
+        "fault_mean": 0.0189,
+        "effect_size_z": 0.19,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_41",
+        "label": "Measured Variable 41",
+        "unit": "process unit",
+        "baseline_mean": 43.8894,
+        "fault_mean": 43.8063,
+        "effect_size_z": -0.16,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_16",
+        "label": "Measured Variable 16",
+        "unit": "process unit",
+        "baseline_mean": 3102.5012,
+        "fault_mean": 3101.3165,
+        "effect_size_z": -0.15,
+        "direction": "depressed"
+      }
+    ],
+    "fault_17": [
+      {
+        "channel": "XMEAS_21",
+        "label": "Reactor Cooling Water Outlet Temp",
+        "unit": "\u00b0C",
+        "baseline_mean": 94.6024,
+        "fault_mean": 90.735,
+        "effect_size_z": -1.26,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMV_10",
+        "label": "Reactor Cooling Water Flow Valve",
+        "unit": "%",
+        "baseline_mean": 41.0947,
+        "fault_mean": 44.2263,
+        "effect_size_z": 1.08,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_19",
+        "label": "Measured Variable 19",
+        "unit": "process unit",
+        "baseline_mean": 230.2822,
+        "fault_mean": 233.3175,
+        "effect_size_z": 0.29,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMV_9",
+        "label": "Manipulated Valve 9",
+        "unit": "%",
+        "baseline_mean": 47.4612,
+        "fault_mean": 48.2195,
+        "effect_size_z": 0.27,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_34",
+        "label": "Measured Variable 34",
+        "unit": "process unit",
+        "baseline_mean": 2.2591,
+        "fault_mean": 2.2659,
+        "effect_size_z": 0.25,
+        "direction": "elevated"
+      }
+    ],
+    "fault_18": [
+      {
+        "channel": "XMEAS_23",
+        "label": "Measured Variable 23",
+        "unit": "process unit",
+        "baseline_mean": 32.1825,
+        "fault_mean": 35.4182,
+        "effect_size_z": 1.96,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_29",
+        "label": "Measured Variable 29",
+        "unit": "process unit",
+        "baseline_mean": 33.0015,
+        "fault_mean": 38.0019,
+        "effect_size_z": 1.96,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMV_6",
+        "label": "Manipulated Valve 6",
+        "unit": "%",
+        "baseline_mean": 40.0818,
+        "fault_mean": 12.6075,
+        "effect_size_z": -1.94,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMV_4",
+        "label": "Manipulated Valve 4",
+        "unit": "%",
+        "baseline_mean": 61.3224,
+        "fault_mean": 87.9098,
+        "effect_size_z": 1.93,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_7",
+        "label": "Reactor Pressure",
+        "unit": "kPa",
+        "baseline_mean": 2705.3974,
+        "fault_mean": 2914.7509,
+        "effect_size_z": 1.87,
+        "direction": "elevated"
+      }
+    ],
+    "fault_19": [
+      {
+        "channel": "XMEAS_7",
+        "label": "Reactor Pressure",
+        "unit": "kPa",
+        "baseline_mean": 2705.3974,
+        "fault_mean": 2706.476,
+        "effect_size_z": 0.18,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_13",
+        "label": "Product Separator Pressure",
+        "unit": "kPa",
+        "baseline_mean": 2634.174,
+        "fault_mean": 2635.2696,
+        "effect_size_z": 0.17,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_16",
+        "label": "Measured Variable 16",
+        "unit": "process unit",
+        "baseline_mean": 3102.5012,
+        "fault_mean": 3103.4001,
+        "effect_size_z": 0.17,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_37",
+        "label": "Measured Variable 37",
+        "unit": "process unit",
+        "baseline_mean": 0.0172,
+        "fault_mean": 0.0188,
+        "effect_size_z": 0.17,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_34",
+        "label": "Measured Variable 34",
+        "unit": "process unit",
+        "baseline_mean": 2.2591,
+        "fault_mean": 2.2624,
+        "effect_size_z": 0.13,
+        "direction": "elevated"
+      }
+    ],
+    "fault_20": [
+      {
+        "channel": "XMV_5",
+        "label": "Manipulated Valve 5",
+        "unit": "%",
+        "baseline_mean": 22.2523,
+        "fault_mean": 19.9951,
+        "effect_size_z": -1.23,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_20",
+        "label": "Compressor Work",
+        "unit": "kW",
+        "baseline_mean": 341.4695,
+        "fault_mean": 337.372,
+        "effect_size_z": -0.96,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_13",
+        "label": "Product Separator Pressure",
+        "unit": "kPa",
+        "baseline_mean": 2634.174,
+        "fault_mean": 2619.777,
+        "effect_size_z": -0.94,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_11",
+        "label": "Product Separator Temperature",
+        "unit": "\u00b0C",
+        "baseline_mean": 80.0919,
+        "fault_mean": 79.8979,
+        "effect_size_z": -0.56,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_22",
+        "label": "Separator Cooling Water Outlet Temp",
+        "unit": "\u00b0C",
+        "baseline_mean": 77.2868,
+        "fault_mean": 77.0943,
+        "effect_size_z": -0.54,
+        "direction": "depressed"
+      }
+    ],
+    "fault_21": [
+      {
+        "channel": "XMEAS_7",
+        "label": "Reactor Pressure",
+        "unit": "kPa",
+        "baseline_mean": 2705.3974,
+        "fault_mean": 2690.731,
+        "effect_size_z": -1.38,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_13",
+        "label": "Product Separator Pressure",
+        "unit": "kPa",
+        "baseline_mean": 2634.174,
+        "fault_mean": 2619.208,
+        "effect_size_z": -1.38,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_16",
+        "label": "Measured Variable 16",
+        "unit": "process unit",
+        "baseline_mean": 3102.5012,
+        "fault_mean": 3088.9944,
+        "effect_size_z": -1.36,
+        "direction": "depressed"
+      },
+      {
+        "channel": "XMEAS_11",
+        "label": "Product Separator Temperature",
+        "unit": "\u00b0C",
+        "baseline_mean": 80.0919,
+        "fault_mean": 80.4943,
+        "effect_size_z": 1.27,
+        "direction": "elevated"
+      },
+      {
+        "channel": "XMEAS_8",
+        "label": "Reactor Level",
+        "unit": "%",
+        "baseline_mean": 74.9847,
+        "fault_mean": 73.4852,
+        "effect_size_z": -1.18,
+        "direction": "depressed"
+      }
+    ]
+  },
+  "limitations": [
+    "Process simulation benchmark (not real physical factory logs).",
+    "Subtle TEP disturbances (notably Faults 3, 9, and 15) overlap normal closed-loop variation in single-sample classification."
+  ],
+  "generated_at_utc": "2026-12-03T07:34:10.427065+00:00"
+}
