@@ -1,0 +1,162 @@
+{
+  "dataset_id": "tep_benchmark",
+  "data_origin_type": "process_simulation_benchmark",
+  "task_name": "fault_active",
+  "split_strategy": "Official benchmark split (train: d00..d21; test: d00_te..d21_te)",
+  "best_model_name": "hist_gradient_boosting",
+  "robustness_retention_pct": 93.43,
+  "experiment_config": {
+    "random_seed": 42,
+    "noise_sigma_levels": [
+      0.0,
+      0.1,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "train_rows": 10580,
+    "test_rows": 21120,
+    "feature_count": 52,
+    "dropout_replacement_policy": "training_mean_freeze"
+  },
+  "model_comparison": [
+    {
+      "model_name": "logistic_regression",
+      "roc_auc": 0.7006,
+      "pr_auc": 0.9204,
+      "f1": 0.7149,
+      "balanced_accuracy": 0.6853,
+      "brier_score": 0.2296,
+      "fit_seconds": 0.163,
+      "predict_ms_per_1k": 0.74
+    },
+    {
+      "model_name": "random_forest",
+      "roc_auc": 0.8465,
+      "pr_auc": 0.9451,
+      "f1": 0.8888,
+      "balanced_accuracy": 0.5163,
+      "brier_score": 0.1552,
+      "fit_seconds": 1.273,
+      "predict_ms_per_1k": 6.85
+    },
+    {
+      "model_name": "hist_gradient_boosting",
+      "roc_auc": 0.8623,
+      "pr_auc": 0.9614,
+      "f1": 0.8981,
+      "balanced_accuracy": 0.6042,
+      "brier_score": 0.1375,
+      "fit_seconds": 10.553,
+      "predict_ms_per_1k": 2.36
+    }
+  ],
+  "noise_stress_curve": [
+    {
+      "noise_sigma": 0.0,
+      "roc_auc": 0.8623,
+      "pr_auc": 0.9614,
+      "f1": 0.8981,
+      "balanced_accuracy": 0.6042,
+      "pr_auc_retention_pct": 100.0
+    },
+    {
+      "noise_sigma": 0.1,
+      "roc_auc": 0.8057,
+      "pr_auc": 0.9432,
+      "f1": 0.8874,
+      "balanced_accuracy": 0.5145,
+      "pr_auc_retention_pct": 98.11
+    },
+    {
+      "noise_sigma": 0.25,
+      "roc_auc": 0.6926,
+      "pr_auc": 0.8998,
+      "f1": 0.886,
+      "balanced_accuracy": 0.5,
+      "pr_auc_retention_pct": 93.59
+    },
+    {
+      "noise_sigma": 0.5,
+      "roc_auc": 0.5963,
+      "pr_auc": 0.8517,
+      "f1": 0.8861,
+      "balanced_accuracy": 0.5,
+      "pr_auc_retention_pct": 88.59
+    },
+    {
+      "noise_sigma": 1.0,
+      "roc_auc": 0.5279,
+      "pr_auc": 0.8073,
+      "f1": 0.8861,
+      "balanced_accuracy": 0.5,
+      "pr_auc_retention_pct": 83.97
+    }
+  ],
+  "subgroup_robustness": [
+    {
+      "subgroup_name": "Fault-free / Pre-fault baseline (d00_te & sample<=160)",
+      "sample_count": 4320,
+      "positive_count": 0,
+      "roc_auc": null,
+      "pr_auc": null,
+      "f1": 0.0,
+      "balanced_accuracy": null,
+      "note": "Single class only (positives=0/4320); AUC undefined"
+    },
+    {
+      "subgroup_name": "Early fault onset window (sample 161-360)",
+      "sample_count": 4200,
+      "positive_count": 4200,
+      "roc_auc": null,
+      "pr_auc": null,
+      "f1": 0.9835,
+      "balanced_accuracy": null,
+      "note": "Single class only (positives=4200/4200); AUC undefined"
+    },
+    {
+      "subgroup_name": "Sustained fault window (sample 361-960)",
+      "sample_count": 12600,
+      "positive_count": 12600,
+      "roc_auc": null,
+      "pr_auc": null,
+      "f1": 0.9892,
+      "balanced_accuracy": null,
+      "note": "Single class only (positives=12600/12600); AUC undefined"
+    }
+  ],
+  "sensor_dropout_stress": [
+    {
+      "dropped_group": "Manipulated valves (XMV_1..11)",
+      "dropped_feature_count": 11,
+      "roc_auc": 0.755,
+      "pr_auc": 0.926,
+      "f1": 0.8861,
+      "balanced_accuracy": 0.5,
+      "pr_auc_drop": 0.0354
+    },
+    {
+      "dropped_group": "Pressures & compressor (XMEAS_7,13,16,20)",
+      "dropped_feature_count": 4,
+      "roc_auc": 0.8279,
+      "pr_auc": 0.9505,
+      "f1": 0.8861,
+      "balanced_accuracy": 0.5,
+      "pr_auc_drop": 0.0109
+    },
+    {
+      "dropped_group": "Reactor/Separator temps (XMEAS_9,11,18,21,22)",
+      "dropped_feature_count": 5,
+      "roc_auc": 0.8414,
+      "pr_auc": 0.9542,
+      "f1": 0.8923,
+      "balanced_accuracy": 0.5526,
+      "pr_auc_drop": 0.0072
+    }
+  ],
+  "limitations": [
+    "Gaussian noise and sensor-freeze perturbations test model resilience on held-out test records; they do not simulate unrecorded hardware failure physics.",
+    "Data origin: process_simulation_benchmark."
+  ],
+  "executed_at_utc": "2026-12-04T09:26:45.716785+00:00"
+}

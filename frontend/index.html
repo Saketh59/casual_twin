@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CausalTwin — Industrial Causal Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=20261206e" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="https://unpkg.com/cytoscape@3.30.2/dist/cytoscape.min.js" defer></script>
+  <script type="module" src="/static/js/app.js?v=20261206e"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CT</div>
+        <div class="brand-copy">
+          <div class="brand-name">CausalTwin</div>
+          <div class="brand-tagline">Discover why failures happen</div>
+        </div>
+        <button class="sidebar-close" id="sidebar-close-btn" aria-label="Close navigation">&times;</button>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item active" data-view="overview">
+          <span class="nav-dot"></span>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="monitoring">
+          <span class="nav-dot"></span>
+          <span>Machine Monitoring</span>
+        </button>
+        <button class="nav-item" data-view="causal">
+          <span class="nav-dot"></span>
+          <span>Causal Graph</span>
+        </button>
+        <button class="nav-item" data-view="prediction">
+          <span class="nav-dot"></span>
+          <span>Prediction &amp; XAI</span>
+        </button>
+        <button class="nav-item" data-view="whatif">
+          <span class="nav-dot"></span>
+          <span>What-If Simulator</span>
+        </button>
+        <button class="nav-item" data-view="decisions">
+          <span class="nav-dot"></span>
+          <span>Interventions &amp; Timing</span>
+        </button>
+        <button class="nav-item" data-view="benchmarking">
+          <span class="nav-dot"></span>
+          <span>Stress &amp; Benchmarks</span>
+        </button>
+        <button class="nav-item" data-view="assistant">
+          <span class="nav-dot"></span>
+          <span>Industrial AI Assistant</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="system-pill" id="backend-health-pill">
+          <span class="pulse-dot"></span>
+          <span>Connecting to backend...</span>
+        </div>
+        <div class="provenance-footnote">
+          Real datasets &amp; verified artifacts only. Zero synthetic fabrication.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open navigation">
+            <span></span><span></span><span></span>
+          </button>
+          <div>
+            <h1 class="page-title" id="page-title">Operational Overview</h1>
+            <p class="page-subtitle" id="page-subtitle">
+              Don't just predict failures. Discover why they happen.
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <label class="control-group">
+            <span class="control-label">Machine / Dataset</span>
+            <select id="dataset-select" class="select-input" aria-label="Select machine dataset">
+              <option value="">No dataset active (Empty State)</option>
+            </select>
+          </label>
+
+          <label class="control-group" id="task-control-group">
+            <span class="control-label">Prediction Target</span>
+            <select id="task-select" class="select-input" aria-label="Select prediction target"></select>
+          </label>
+
+          <label class="control-group" id="record-control-group">
+            <span class="control-label">Inspected Sample</span>
+            <div class="record-stepper">
+              <button type="button" class="btn-icon" id="record-prev-btn" title="Previous sample">&lsaquo;</button>
+              <input type="number" id="record-input" class="number-input" min="0" value="0" aria-label="Record index" />
+              <button type="button" class="btn-icon" id="record-next-btn" title="Next sample">&rsaquo;</button>
+            </div>
+          </label>
+
+          <div class="origin-badge-wrap" id="origin-badge-wrap"></div>
+
+          <div class="toolbar-group" style="align-self:flex-end;">
+            <button type="button" class="btn-primary" id="open-upload-modal-btn">+ Upload CSV</button>
+            <button type="button" class="btn-secondary hidden" id="export-audit-btn" title="Export verified audit record (JSON)">Export Audit</button>
+            <button type="button" class="btn-secondary hidden" id="delete-custom-ds-btn" title="Delete uploaded CSV dataset">Delete CSV</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area" id="view-container" aria-live="polite">
+        <div class="skeleton-grid">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card wide"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- CSV Upload Modal -->
+  <div class="modal-backdrop hidden" id="csv-upload-modal" role="dialog" aria-modal="true" aria-labelledby="csv-modal-title">
+    <div class="modal-dialog card">
+      <div class="modal-header">
+        <div>
+          <h2 class="card-title" id="csv-modal-title">Upload CSV Telemetry</h2>
+          <p class="card-summary" style="margin-top:4px;">
+            Ingest custom machine sensor CSV data for monitoring, anomaly or failure prediction, SHAP drivers, temporal causal screening, What-If sensitivity, and AI Assistant Q&amp;A.
+          </p>
+        </div>
+        <button type="button" class="btn-icon" id="csv-upload-close-btn" aria-label="Close upload dialog">&times;</button>
+      </div>
+      <form id="csv-upload-form" class="modal-body">
+          <label class="control-group">
+            <span class="control-label">CSV Telemetry File (.csv)</span>
+            <input type="file" id="csv-file-input" class="text-input" accept=".csv,text/csv" />
+            <span class="card-summary" id="csv-file-meta">Select a CSV file with numeric sensor columns (minimum 10 rows).</span>
+          </label>
+
+        <div class="form-grid">
+          <label class="control-group">
+            <span class="control-label">Dataset Name</span>
+            <input type="text" id="csv-dataset-name" class="text-input" placeholder="e.g., CNC Spindle Run 04" maxlength="120" />
+          </label>
+
+          <label class="control-group">
+            <span class="control-label">Data Origin Type</span>
+            <select id="csv-origin-type" class="select-input">
+              <option value="user_uploaded_csv" selected>Uploaded CSV Telemetry</option>
+              <option value="real_physical_sensor_telemetry">Real Physical Telemetry</option>
+              <option value="process_simulation_benchmark">Process Simulation</option>
+            </select>
+          </label>
+
+          <label class="control-group">
+            <span class="control-label">Target / Fault Column (Optional)</span>
+            <select id="csv-target-select" class="select-input">
+              <option value="auto" selected>Auto-detect binary fault target (or Unsupervised)</option>
+              <option value="__none__">None (Unsupervised Anomaly Detection)</option>
+            </select>
+          </label>
+
+          <label class="control-group">
+            <span class="control-label">Time / Sequence Column (Optional)</span>
+            <select id="csv-time-select" class="select-input">
+              <option value="auto" selected>Auto-detect timestamp or cycle index</option>
+              <option value="__none__">None (Treat rows as ordered)</option>
+            </select>
+          </label>
+
+          <label class="control-group">
+            <span class="control-label">Healthy Baseline Mode</span>
+            <select id="csv-baseline-mode" class="select-input">
+              <option value="auto" selected>Auto (Normal/0 rows if labeled, else first 40%)</option>
+              <option value="healthy_subset">Healthy / First 40% Segment</option>
+              <option value="full_dataset">Full Dataset Reference</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="csv-upload-status" class="modal-status hidden" role="status"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="csv-upload-cancel-btn">Cancel</button>
+          <button type="submit" class="btn-primary" id="csv-upload-submit-btn">Upload &amp; Analyze CSV</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container" aria-live="assertive"></div>
+</body>
+</html>

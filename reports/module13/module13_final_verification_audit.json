@@ -1,0 +1,152 @@
+{
+  "audit_title": "CausalTwin Module 13 Final Verification, Scientific Audit, and Acceptance Report",
+  "audited_at_utc": "2026-12-04T10:30:00Z",
+  "module_ready_to_close": true,
+  "overall_status": "PASS_WITH_WARNINGS",
+  "checks": {
+    "check_1_data_leakage_and_split_integrity": {
+      "status": "PASS",
+      "evidence": {
+        "uci_hydraulic_447": {
+          "cooler_severe": {"train_inner": 1085, "train_inner_pos": 348, "val": 542, "val_pos": 174, "test": 578, "test_pos": 210, "idx_overlap": 0, "block_overlap_tr_te": 0},
+          "valve_severe": {"train_inner": 1102, "train_inner_pos": 180, "val": 551, "val_pos": 90, "test": 552, "test_pos": 90, "idx_overlap": 0, "block_overlap_tr_te": 0},
+          "pump_severe": {"train_inner": 1103, "train_inner_pos": 246, "val": 551, "val_pos": 123, "test": 551, "test_pos": 123, "idx_overlap": 0, "block_overlap_tr_te": 0},
+          "accumulator_severe": {"train_inner": 1103, "train_inner_pos": 404, "val": 551, "val_pos": 202, "test": 551, "test_pos": 202, "idx_overlap": 0, "block_overlap_tr_te": 0}
+        },
+        "ai4i_2020": {
+          "machine_failure": {"train_inner": 5625, "train_inner_pos": 250, "val": 1875, "val_pos": 34, "test": 2500, "test_pos": 55, "udi_train_max": 7500, "udi_test_min": 7501, "excluded_leakage_cols": ["UDI", "Product ID", "Machine failure", "TWF", "HDF", "PWF", "OSF", "RNF"]}
+        },
+        "tep_benchmark": {
+          "fault_active": {"train_inner": 7935, "train_inner_pos": 7560, "val": 2645, "val_pos": 2520, "test": 21120, "test_pos": 16800, "train_splits": ["train"], "test_splits": ["test"]}
+        }
+      }
+    },
+    "check_2_fair_paired_comparison": {
+      "status": "PASS",
+      "evidence": "Baseline and enhanced pipelines evaluated on identical split.X_test, identical feature_columns, identical split.y_test, identical compute_classification_metrics(), and identical paired Gaussian noise tensors generated from a single rng_test = np.random.default_rng(seed) loop."
+    },
+    "check_3_noise_augmentation_correctness": {
+      "status": "PASS",
+      "evidence": {
+        "ai4i_augmentation_counts": {
+          "clean_only": {"rows": 7500, "multiplier": "1.0x", "pos_rate": 0.037867},
+          "clean_plus_moderate": {"rows": 22500, "multiplier": "3.0x", "pos_rate": 0.037867},
+          "clean_plus_multi_sigma": {"rows": 30000, "multiplier": "4.0x", "pos_rate": 0.037867},
+          "heavy_multi_sigma": {"rows": 37500, "multiplier": "5.0x", "pos_rate": 0.037867}
+        },
+        "invariants": [
+          "Training feature stds computed exclusively from X_train with 1e-6 floor for constant features.",
+          "Original X_train and y_train remain unmodified.",
+          "Validation and test splits are never noise-augmented during training.",
+          "Non-numeric columns (Type in AI4I) receive no noise; identifiers and targets excluded."
+        ]
+      }
+    },
+    "check_4_model_selection_guardrail": {
+      "status": "PASS",
+      "evidence": {
+        "formula_verified": "0.40 * clean_pr + 0.30 * noisy_025_pr + 0.30 * noisy_050_pr with val_clean_pr >= max(base_val_clean_pr - 0.025, 0.95 * base_val_clean_pr)",
+        "valve_severe_explanation": "On inner validation, all noise-augmented candidates failed the clean guardrail (val_clean dropped to 0.695-0.788 < 0.9683). Clean logistic_regression (val_clean=0.9752, comp=0.6567) slightly edged clean hist_gradient_boosting (val_clean=0.9933, comp=0.6476), then generalized worse on final test (0.7976 vs 0.9845). Zero implementation bug; authentic validation-to-test generalization variance.",
+        "ai4i_explanation": "hist_gradient_boosting + clean_plus_moderate + standard passed the guardrail on inner validation (val_clean=0.5903, comp=0.3841) while heavy_multi_sigma candidates failed the guardrail (val_clean~0.499). On final UDI > 7500 test, clean PR-AUC dropped 0.7360 -> 0.6867."
+      }
+    },
+    "check_5_metric_calculation_and_module12_audit": {
+      "status": "PASS",
+      "evidence": "Independent recalculation from saved models/module13/*.joblib and reports/module13/*_robustness.json matched 100% across all 6 tasks and all 5 noise severities (0.0, 0.1, 0.25, 0.5, 1.0), including FAR = FP/(FP+TN) and retention = (Noisy PR-AUC / Clean PR-AUC) * 100. Module 12 reports remain untouched and its robustness_retention_pct was confirmed to equal mean(0.1, 0.25, 0.5)."
+    },
+    "check_6_threshold_and_false_alarm_audit": {
+      "status": "WARNING",
+      "evidence": {
+        "cooler_severe_f1_explanation": "Baseline RandomForest achieved ROC-AUC=1.0000 and PR-AUC=1.0000 (perfect rank ordering) with 0 false positives, but 104 positive cycles scored predicted probabilities in [0.20, 0.50), yielding Recall=0.5048 and F1=0.6709 at threshold 0.50. At validation-tuned threshold 0.20, TP rose from 106 to 209/210 (F1=0.9976, FAR=0.0000).",
+        "tep_far_investigation": "TEP training archive (d00..d21) has 95.27% positive fault_active rows vs 79.55% in d00_te..d21_te, plus subtle overlapping disturbances (Faults 3, 9, 15). At threshold 0.50 and sigma=0.50, baseline FAR reached 100.0% (4320/4320 FP) and enhanced FAR remained 77.41% (3344/4320 FP); even clean enhanced FAR was 26.90% (1162/4320 FP). TEP is NOT operationally deployment-ready at this operating point."
+      }
+    },
+    "check_7_multi_seed_reproducibility": {
+      "status": "PASS",
+      "seeds_evaluated": [42, 101, 202, 303, 404],
+      "results": {
+        "uci_hydraulic_447/cooler_severe": {
+          "0.0": {"base_pr": "1.0000 +/- 0.0000", "enh_pr": "0.9999 +/- 0.0001", "delta": -0.0001, "base_far": 0.0, "enh_far": 0.0},
+          "0.25": {"base_pr": "0.9989 +/- 0.0001", "enh_pr": "0.9996 +/- 0.0004", "delta": 0.0007, "base_far": 0.0, "enh_far": 0.0},
+          "0.5": {"base_pr": "0.9952 +/- 0.0011", "enh_pr": "0.9895 +/- 0.0028", "delta": -0.0058, "base_far": 0.0, "enh_far": 0.0},
+          "1.0": {"base_pr": "0.9516 +/- 0.0133", "enh_pr": "0.9632 +/- 0.0054", "delta": 0.0115, "base_far": 0.006, "enh_far": 0.0022}
+        },
+        "uci_hydraulic_447/valve_severe": {
+          "0.0": {"base_pr": "0.9845 +/- 0.0000", "enh_pr": "0.7976 +/- 0.0000", "delta": -0.1869, "base_far": 0.0043, "enh_far": 0.0974},
+          "0.25": {"base_pr": "0.3812 +/- 0.0622", "enh_pr": "0.3718 +/- 0.0817", "delta": -0.0094, "base_far": 0.1212, "enh_far": 0.2957},
+          "0.5": {"base_pr": "0.2759 +/- 0.0368", "enh_pr": "0.2787 +/- 0.0195", "delta": 0.0028, "base_far": 0.1593, "enh_far": 0.3974},
+          "1.0": {"base_pr": "0.2033 +/- 0.0128", "enh_pr": "0.2123 +/- 0.0236", "delta": 0.009, "base_far": 0.1498, "enh_far": 0.4368}
+        },
+        "uci_hydraulic_447/pump_severe": {
+          "0.0": {"base_pr": "0.9991 +/- 0.0000", "enh_pr": "0.9866 +/- 0.0019", "delta": -0.0125, "base_far": 0.0093, "enh_far": 0.021},
+          "0.25": {"base_pr": "0.7048 +/- 0.0308", "enh_pr": "0.8639 +/- 0.0309", "delta": 0.159, "base_far": 0.0584, "enh_far": 0.043},
+          "0.5": {"base_pr": "0.5072 +/- 0.0195", "enh_pr": "0.6783 +/- 0.0340", "delta": 0.1711, "base_far": 0.1, "enh_far": 0.035},
+          "1.0": {"base_pr": "0.3742 +/- 0.0318", "enh_pr": "0.4331 +/- 0.0271", "delta": 0.059, "base_far": 0.1495, "enh_far": 0.0229}
+        },
+        "uci_hydraulic_447/accumulator_severe": {
+          "0.0": {"base_pr": "0.9885 +/- 0.0000", "enh_pr": "0.9840 +/- 0.0000", "delta": -0.0045, "base_far": 0.0143, "enh_far": 0.0086},
+          "0.25": {"base_pr": "0.8483 +/- 0.0149", "enh_pr": "0.7200 +/- 0.0214", "delta": -0.1284, "base_far": 0.0894, "enh_far": 0.1771},
+          "0.5": {"base_pr": "0.6597 +/- 0.0226", "enh_pr": "0.5526 +/- 0.0154", "delta": -0.1072, "base_far": 0.2092, "enh_far": 0.3129},
+          "1.0": {"base_pr": "0.4999 +/- 0.0318", "enh_pr": "0.4464 +/- 0.0158", "delta": -0.0535, "base_far": 0.337, "enh_far": 0.3966}
+        },
+        "ai4i_2020/machine_failure": {
+          "0.0": {"base_pr": "0.7360 +/- 0.0000", "enh_pr": "0.7091 +/- 0.0160", "delta": -0.0269, "base_far": 0.0008, "enh_far": 0.0285},
+          "0.25": {"base_pr": "0.5428 +/- 0.0538", "enh_pr": "0.5770 +/- 0.0279", "delta": 0.0342, "base_far": 0.0053, "enh_far": 0.0426},
+          "0.5": {"base_pr": "0.3240 +/- 0.0390", "enh_pr": "0.3533 +/- 0.0479", "delta": 0.0293, "base_far": 0.0138, "enh_far": 0.0707},
+          "1.0": {"base_pr": "0.1552 +/- 0.0407", "enh_pr": "0.1641 +/- 0.0321", "delta": 0.0089, "base_far": 0.0374, "enh_far": 0.1598}
+        },
+        "tep_benchmark/fault_active": {
+          "0.0": {"base_pr": "0.9614 +/- 0.0000", "enh_pr": "0.9508 +/- 0.0017", "delta": -0.0106, "base_far": 0.7674, "enh_far": 0.2856},
+          "0.25": {"base_pr": "0.8991 +/- 0.0007", "enh_pr": "0.9391 +/- 0.0008", "delta": 0.04, "base_far": 0.9998, "enh_far": 0.4481},
+          "0.5": {"base_pr": "0.8498 +/- 0.0011", "enh_pr": "0.9273 +/- 0.0007", "delta": 0.0775, "base_far": 1.0, "enh_far": 0.7548},
+          "1.0": {"base_pr": "0.8112 +/- 0.0028", "enh_pr": "0.8860 +/- 0.0006", "delta": 0.0748, "base_far": 1.0, "enh_far": 0.9915}
+        }
+      }
+    },
+    "check_8_sensor_fault_scenarios": {
+      "status": "PASS",
+      "evidence": "All 5 scenarios (sudden_spikes, stuck_sensors, missing_sensor_values, sensor_drift, sensor_group_dropout) verified independent and reproducible. Non-NaN-supporting LogisticRegression configurations in accumulator_severe and valve_severe honestly reported as partially_supported without fabricated scores."
+    },
+    "check_9_temporal_filtering_verification": {
+      "status": "PASS",
+      "evidence": "Verified apply_causal_ema_by_trajectory resets strictly at group boundaries (group 2 step 0 = 100.0 exact) and is invariant to future modifications. Temporal filtering blocked as not_supported on ai4i_2020 and uci_hydraulic_447 summary rows."
+    },
+    "check_10_saved_model_inference_compatibility": {
+      "status": "WARNING",
+      "evidence": "All 6 saved models under models/module13/ loaded in fresh processes, matched exact feature order, output valid (N, 2) probabilities, and rejected missing columns. Minor metadata warning: top-level joblib keys omit an explicit 'training_and_validation_methodology' string (stored instead in reports/module13/*.json), while random_seed and feature_names_in_ are stored inside augmentation_config and pipeline."
+    },
+    "check_11_final_promotion_decisions": {
+      "status": "PASS",
+      "decisions": {
+        "uci_hydraulic_447/cooler_severe": {
+          "decision": "KEEP_BASELINE",
+          "rationale": "Clean baseline RandomForest achieves 1.0000 PR-AUC and 0.9952 PR-AUC at sigma=0.50 (0.0000 FAR); no meaningful headroom."
+        },
+        "uci_hydraulic_447/valve_severe": {
+          "decision": "KEEP_BASELINE",
+          "rationale": "Noise augmentation failed clean validation guardrail; selected clean_only LR dropped clean PR-AUC from 0.9845 to 0.7976 and increased clean FAR from 0.0043 to 0.0974."
+        },
+        "uci_hydraulic_447/pump_severe": {
+          "decision": "PROMOTE_ENHANCED_CANDIDATE",
+          "rationale": "Across 5 paired seeds, clean_plus_multi_sigma RandomForest preserves clean PR-AUC (0.9991 -> 0.9866 +/- 0.0019), boosts sigma=0.25 PR-AUC by +0.1590 and sigma=0.50 PR-AUC by +0.1711, and lowers noisy FAR (0.1000 -> 0.0350 at sigma=0.50)."
+        },
+        "uci_hydraulic_447/accumulator_severe": {
+          "decision": "KEEP_BASELINE",
+          "rationale": "Clean standard LogisticRegression outperforms robust_scaler across all noise severities (0.8483 vs 0.7200 at sigma=0.25)."
+        },
+        "ai4i_2020/machine_failure": {
+          "decision": "KEEP_BASELINE",
+          "rationale": "Enhanced model lowers clean PR-AUC (0.7360 -> 0.7091 +/- 0.0160) and inflates clean FAR 35x (0.0008 -> 0.0285) and sigma=0.50 FAR 5x (0.0138 -> 0.0707)."
+        },
+        "tep_benchmark/fault_active": {
+          "decision": "NEEDS_MORE_VALIDATION",
+          "rationale": "Although enhanced HGB improves over clean HGB across 5 seeds (sigma=0.50 PR 0.8498 -> 0.9273; clean FAR 0.7674 -> 0.2856), absolute FAR remains 0.2856 (clean) and 0.7548 (sigma=0.50) due to 95.27% positive training skew in d00..d21 and subtle Faults 3/9/15. Not operationally deployable without causal EMA + PCA/balanced multi-run validation."
+        }
+      }
+    },
+    "check_12_full_regression_testing": {
+      "status": "PASS",
+      "evidence": "Full project test suite executed cleanly with 32 tests passing (OK), zero modifications to Modules 3-12 or historical reports."
+    }
+  }
+}

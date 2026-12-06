@@ -1,0 +1,21 @@
+{
+  "dataset_id": "ai4i_2020",
+  "data_origin_type": "synthetic_benchmark",
+  "compatibility_status": "Not supported",
+  "status": "not_supported",
+  "method": "Blocked by Scientific Compatibility Gate",
+  "regime_description": "N/A",
+  "sampling_interval_seconds": null,
+  "max_lag_steps": 0,
+  "sample_count": 10000,
+  "evidence_level": "Not Applicable",
+  "stationarity_transform": "none",
+  "assumptions": [],
+  "limitations": [
+    "Synthetic snapshot table with no physical timestamps and interleaved L/M/H product rows."
+  ],
+  "nodes": [],
+  "edges": [],
+  "suspected_pathways": [],
+  "generated_at_utc": "2026-12-04T09:02:08.557144+00:00"
+}

@@ -1,0 +1,58 @@
+{
+  "dataset_id": "tep_benchmark",
+  "data_origin_type": "process_simulation_benchmark",
+  "intervention_assessment": {
+    "dataset_id": "tep_benchmark",
+    "data_origin_type": "process_simulation_benchmark",
+    "effectiveness_compatibility": "Requires additional experimental evidence",
+    "optimization_compatibility": "Not supported",
+    "status": "unavailable_insufficient_evidence",
+    "recommended_actions": [],
+    "estimated_costs_available": false,
+    "missing_experimental_evidence": [
+      "Historical maintenance work-order logs recording specific corrective actions taken.",
+      "Before-and-after machine trajectories paired with treated vs. untreated control records.",
+      "Verified operational cost tables (parts, labor, downtime cost per hour, energy tariff).",
+      "Explicit safety and production throughput constraint specifications."
+    ],
+    "diagnostic_focus_areas": [
+      "Module 5 & 6 observational evidence links Fault 4 and Fault 6 to Reactor Temperature (XMEAS_9) and Cooling Water Valves (XMV_10 / XMV_11).",
+      "Because TEP is a closed-loop process simulation without maintenance histories, real-plant corrective policies cannot be validated from this archive alone."
+    ],
+    "explanation": "Intervention optimization is 'Not supported' and effectiveness assessment 'Requires additional experimental evidence' for 'tep_benchmark'. Static benchmark trajectories contain no corrective maintenance interventions or counterfactual treatment outcomes. No operational cost, downtime, safety constraint matrix, or validated intervention response model exists. CausalTwin does not fabricate repair ROI, downtime savings, or risk-reduction guarantees."
+  },
+  "intervention_timing": {
+    "dataset_id": "tep_benchmark",
+    "data_origin_type": "process_simulation_benchmark",
+    "timing_compatibility": "Not supported",
+    "status": "not_supported",
+    "safe_intervention_windows": null,
+    "latest_intervention_time": null,
+    "effectiveness_curve": null,
+    "explanation": "Intervention timing is 'Not supported' for 'tep_benchmark'. Sample 160 marks fault injection onset for detection-latency benchmarking, NOT safe maintenance intervention timing or survival curves. Safe intervention windows and effectiveness decay curves are intentionally omitted rather than invented.",
+    "missing_temporal_evidence": [
+      "Continuous wall-clock run-to-failure survival timelines.",
+      "Time-stamped maintenance intervention logs showing early vs. late repair success rates."
+    ]
+  },
+  "side_effect_analysis": {
+    "dataset_id": "tep_benchmark",
+    "data_origin_type": "process_simulation_benchmark",
+    "side_effect_compatibility": "Not supported",
+    "status": "not_supported",
+    "predicted_side_effects": null,
+    "evaluated_dimensions": [
+      "failure_risk",
+      "production_output",
+      "energy_usage",
+      "downtime",
+      "operational_cost"
+    ],
+    "explanation": "Intervention side-effect analysis is 'Not supported' for 'tep_benchmark'. No intervention actions are recorded; observational correlations between variables do not constitute causal intervention side effects. Production, energy, downtime, and cost impacts of maintenance actions cannot be quantified without interventional records.",
+    "missing_interventional_evidence": [
+      "Controlled or logged intervention trials measuring downstream production & energy shifts.",
+      "Verified asset downtime and safety incident logs linked to specific interventions."
+    ]
+  },
+  "generated_at_utc": "2026-12-04T09:16:23.639272+00:00"
+}

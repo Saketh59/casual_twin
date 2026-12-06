@@ -1,0 +1,58 @@
+{
+  "uci_hydraulic_447_cooler": {
+    "dataset_id": "uci_hydraulic_447",
+    "data_origin_type": "real_physical_sensor_telemetry",
+    "task_name": "cooler_severe",
+    "model_name": "random_forest",
+    "record_index": 0,
+    "analysis_type": "Model-Based Sensitivity Prediction (Non-Causal)",
+    "evidence_level": "Level 1 \u2014 Model-Based Sensitivity Prediction: reflects how the predictive model responds to hypothetical input changes; NOT a causally identified intervention effect (Level 3) or experimentally validated outcome (Level 4).",
+    "baseline_probability": 0.0574,
+    "adjusted_probability": 0.0574,
+    "delta_probability": 0.0,
+    "nearest_training_distance": 3.7795,
+    "extrapolation_warning": true,
+    "ensemble_std": 0.2159,
+    "adjustments": {
+      "CE_mean": {
+        "before": 39.6013,
+        "after": 47.0,
+        "delta": 7.3987
+      }
+    },
+    "uncertainty_note": "Nearest observed training neighbor RMS standardized distance = 3.780. WARNING: Adjusted combination lies far from observed training density; model prediction may extrapolate unreliably.",
+    "limitations": [
+      "Changing one feature in isolation holds correlated physical sensors constant unless adjusted together.",
+      "Does NOT estimate real-world causal intervention effectiveness (Level 4).",
+      "Data origin: real_physical_sensor_telemetry."
+    ]
+  },
+  "ai4i_2020_failure": {
+    "dataset_id": "ai4i_2020",
+    "data_origin_type": "synthetic_benchmark",
+    "task_name": "machine_failure",
+    "model_name": "random_forest",
+    "record_index": 50,
+    "analysis_type": "Model-Based Sensitivity Prediction (Non-Causal)",
+    "evidence_level": "Level 1 \u2014 Model-Based Sensitivity Prediction: reflects how the predictive model responds to hypothetical input changes; NOT a causally identified intervention effect (Level 3) or experimentally validated outcome (Level 4).",
+    "baseline_probability": 0.9484,
+    "adjusted_probability": 0.3365,
+    "delta_probability": -0.6119,
+    "nearest_training_distance": 1.2515,
+    "extrapolation_warning": true,
+    "ensemble_std": 0.4703,
+    "adjustments": {
+      "Torque [Nm]": {
+        "before": 4.6,
+        "after": 35.0,
+        "delta": 30.4
+      }
+    },
+    "uncertainty_note": "Nearest observed training neighbor RMS standardized distance = 1.251. WARNING: Adjusted combination lies far from observed training density; model prediction may extrapolate unreliably.",
+    "limitations": [
+      "Changing one feature in isolation holds correlated physical sensors constant unless adjusted together.",
+      "Does NOT estimate real-world causal intervention effectiveness (Level 4).",
+      "Data origin: synthetic_benchmark."
+    ]
+  }
+}

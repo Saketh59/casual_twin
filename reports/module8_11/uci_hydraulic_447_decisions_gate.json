@@ -1,0 +1,58 @@
+{
+  "dataset_id": "uci_hydraulic_447",
+  "data_origin_type": "real_physical_sensor_telemetry",
+  "intervention_assessment": {
+    "dataset_id": "uci_hydraulic_447",
+    "data_origin_type": "real_physical_sensor_telemetry",
+    "effectiveness_compatibility": "Requires additional experimental evidence",
+    "optimization_compatibility": "Not supported",
+    "status": "unavailable_insufficient_evidence",
+    "recommended_actions": [],
+    "estimated_costs_available": false,
+    "missing_experimental_evidence": [
+      "Historical maintenance work-order logs recording specific corrective actions taken.",
+      "Before-and-after machine trajectories paired with treated vs. untreated control records.",
+      "Verified operational cost tables (parts, labor, downtime cost per hour, energy tariff).",
+      "Explicit safety and production throughput constraint specifications."
+    ],
+    "diagnostic_focus_areas": [
+      "Module 5 & 7 observational evidence highlights Cooling Efficiency (CE) and Oil Temperature (TS1/TS4) for cooler degradation, System Efficiency (SE) and Flow (FS1) for pump leakage, and Pressure/Motor-Power std for accumulator loss.",
+      "Any maintenance action remains an engineering hypothesis requiring physical inspection and controlled validation (Level 4)."
+    ],
+    "explanation": "Intervention optimization is 'Not supported' and effectiveness assessment 'Requires additional experimental evidence' for 'uci_hydraulic_447'. Test-rig factorial states do not include maintenance repair interventions or before/after treatment histories. No repair cost, downtime, energy pricing, or validated intervention response models exist. CausalTwin does not fabricate repair ROI, downtime savings, or risk-reduction guarantees."
+  },
+  "intervention_timing": {
+    "dataset_id": "uci_hydraulic_447",
+    "data_origin_type": "real_physical_sensor_telemetry",
+    "timing_compatibility": "Not supported",
+    "status": "not_supported",
+    "safe_intervention_windows": null,
+    "latest_intervention_time": null,
+    "effectiveness_curve": null,
+    "explanation": "Intervention timing is 'Not supported' for 'uci_hydraulic_447'. Cycle index is a factorial test schedule without continuous wall-clock degradation or post-intervention survival timelines. Safe intervention windows and effectiveness decay curves are intentionally omitted rather than invented.",
+    "missing_temporal_evidence": [
+      "Continuous wall-clock run-to-failure survival timelines.",
+      "Time-stamped maintenance intervention logs showing early vs. late repair success rates."
+    ]
+  },
+  "side_effect_analysis": {
+    "dataset_id": "uci_hydraulic_447",
+    "data_origin_type": "real_physical_sensor_telemetry",
+    "side_effect_compatibility": "Not supported",
+    "status": "not_supported",
+    "predicted_side_effects": null,
+    "evaluated_dimensions": [
+      "failure_risk",
+      "production_output",
+      "energy_usage",
+      "downtime",
+      "operational_cost"
+    ],
+    "explanation": "Intervention side-effect analysis is 'Not supported' for 'uci_hydraulic_447'. No intervention actions exist; observed power/cooling correlations are static physical couplings, not intervention side effects. Production, energy, downtime, and cost impacts of maintenance actions cannot be quantified without interventional records.",
+    "missing_interventional_evidence": [
+      "Controlled or logged intervention trials measuring downstream production & energy shifts.",
+      "Verified asset downtime and safety incident logs linked to specific interventions."
+    ]
+  },
+  "generated_at_utc": "2026-12-04T09:16:23.637826+00:00"
+}

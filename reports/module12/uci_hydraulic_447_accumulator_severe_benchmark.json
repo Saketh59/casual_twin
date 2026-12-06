@@ -1,0 +1,170 @@
+{
+  "dataset_id": "uci_hydraulic_447",
+  "data_origin_type": "real_physical_sensor_telemetry",
+  "task_name": "accumulator_severe",
+  "split_strategy": "StratifiedGroupKFold (4-fold, fold 0 holdout) grouped by 194 experimental condition blocks",
+  "best_model_name": "logistic_regression",
+  "robustness_retention_pct": 82.49,
+  "experiment_config": {
+    "random_seed": 42,
+    "noise_sigma_levels": [
+      0.0,
+      0.1,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "train_rows": 1654,
+    "test_rows": 551,
+    "feature_count": 68,
+    "dropout_replacement_policy": "training_mean_freeze"
+  },
+  "model_comparison": [
+    {
+      "model_name": "logistic_regression",
+      "roc_auc": 0.9904,
+      "pr_auc": 0.9885,
+      "f1": 0.933,
+      "balanced_accuracy": 0.9409,
+      "brier_score": 0.0404,
+      "fit_seconds": 0.06,
+      "predict_ms_per_1k": 5.89
+    },
+    {
+      "model_name": "random_forest",
+      "roc_auc": 0.9586,
+      "pr_auc": 0.9163,
+      "f1": 0.8737,
+      "balanced_accuracy": 0.8937,
+      "brier_score": 0.1009,
+      "fit_seconds": 0.739,
+      "predict_ms_per_1k": 126.17
+    },
+    {
+      "model_name": "hist_gradient_boosting",
+      "roc_auc": 0.9844,
+      "pr_auc": 0.9782,
+      "f1": 0.9143,
+      "balanced_accuracy": 0.9256,
+      "brier_score": 0.0457,
+      "fit_seconds": 9.385,
+      "predict_ms_per_1k": 17.64
+    }
+  ],
+  "noise_stress_curve": [
+    {
+      "noise_sigma": 0.0,
+      "roc_auc": 0.9904,
+      "pr_auc": 0.9885,
+      "f1": 0.933,
+      "balanced_accuracy": 0.9409,
+      "pr_auc_retention_pct": 100.0
+    },
+    {
+      "noise_sigma": 0.1,
+      "roc_auc": 0.977,
+      "pr_auc": 0.9599,
+      "f1": 0.8777,
+      "balanced_accuracy": 0.8955,
+      "pr_auc_retention_pct": 97.1
+    },
+    {
+      "noise_sigma": 0.25,
+      "roc_auc": 0.907,
+      "pr_auc": 0.8403,
+      "f1": 0.7487,
+      "balanced_accuracy": 0.8007,
+      "pr_auc_retention_pct": 85.0
+    },
+    {
+      "noise_sigma": 0.5,
+      "roc_auc": 0.7827,
+      "pr_auc": 0.6462,
+      "f1": 0.5685,
+      "balanced_accuracy": 0.6648,
+      "pr_auc_retention_pct": 65.37
+    },
+    {
+      "noise_sigma": 1.0,
+      "roc_auc": 0.6719,
+      "pr_auc": 0.5687,
+      "f1": 0.5203,
+      "balanced_accuracy": 0.6151,
+      "pr_auc_retention_pct": 57.54
+    }
+  ],
+  "subgroup_robustness": [
+    {
+      "subgroup_name": "Steady-state cycles (stable_flag = 0)",
+      "sample_count": 310,
+      "positive_count": 190,
+      "roc_auc": 0.9872,
+      "pr_auc": 0.9929,
+      "f1": 0.9392,
+      "balanced_accuracy": 0.939,
+      "note": "Both classes present"
+    },
+    {
+      "subgroup_name": "Transient / unstable cycles (stable_flag = 1)",
+      "sample_count": 241,
+      "positive_count": 12,
+      "roc_auc": 0.9985,
+      "pr_auc": 0.9792,
+      "f1": 0.8462,
+      "balanced_accuracy": 0.9518,
+      "note": "Both classes present"
+    }
+  ],
+  "sensor_dropout_stress": [
+    {
+      "dropped_group": "Pressure sensors (PS1-PS6)",
+      "dropped_feature_count": 24,
+      "roc_auc": 0.4384,
+      "pr_auc": 0.4673,
+      "f1": 0.3091,
+      "balanced_accuracy": 0.3444,
+      "pr_auc_drop": 0.5212
+    },
+    {
+      "dropped_group": "Temperature sensors (TS1-TS4)",
+      "dropped_feature_count": 16,
+      "roc_auc": 0.6533,
+      "pr_auc": 0.6529,
+      "f1": 0.5388,
+      "balanced_accuracy": 0.6329,
+      "pr_auc_drop": 0.3356
+    },
+    {
+      "dropped_group": "Motor power & vibration (EPS1, VS1)",
+      "dropped_feature_count": 8,
+      "roc_auc": 0.7944,
+      "pr_auc": 0.7388,
+      "f1": 0.64,
+      "balanced_accuracy": 0.7165,
+      "pr_auc_drop": 0.2497
+    },
+    {
+      "dropped_group": "Cooling virtual channels (CE, CP)",
+      "dropped_feature_count": 8,
+      "roc_auc": 0.9787,
+      "pr_auc": 0.9344,
+      "f1": 0.9105,
+      "balanced_accuracy": 0.9248,
+      "pr_auc_drop": 0.0541
+    },
+    {
+      "dropped_group": "Volume flow sensors (FS1-FS2)",
+      "dropped_feature_count": 8,
+      "roc_auc": 0.972,
+      "pr_auc": 0.9518,
+      "f1": 0.8525,
+      "balanced_accuracy": 0.8747,
+      "pr_auc_drop": 0.0367
+    }
+  ],
+  "limitations": [
+    "Gaussian noise and sensor-freeze perturbations test model resilience on held-out test records; they do not simulate unrecorded hardware failure physics.",
+    "Data origin: real_physical_sensor_telemetry."
+  ],
+  "executed_at_utc": "2026-12-04T09:26:29.614379+00:00"
+}

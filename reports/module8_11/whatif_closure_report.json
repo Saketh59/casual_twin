@@ -1,0 +1,125 @@
+{
+  "closure_status": "FROZEN",
+  "closed_at_local": "2026-12-05T20:50:00+05:30",
+  "frozen_components": [
+    "src/causaltwin/decisions/what_if.py",
+    "src/causaltwin/api/service.py",
+    "src/causaltwin/api/app.py",
+    "frontend/js/views/whatif.js",
+    "frontend/css/styles.css"
+  ],
+  "experiment_modes": {
+    "baseline_unchanged": {
+      "ui_badge": "Baseline Snapshot",
+      "definition": "Zero controls modified relative to the inspected sample.",
+      "interpretation": "Reports the baseline sample risk probability and baseline distance from training support."
+    },
+    "independent_single_variable": {
+      "ui_badge": "Independent Single-Variable Sensitivity",
+      "definition": "Exactly one operating control modified (with coherent within-cycle *_min/*_max envelope shifting on *_mean hydraulic features); all other channels remain fixed at inspected sample values.",
+      "interpretation": "Measures marginal model sensitivity to a single sensor. When within calibrated distance bounds while correlated partners stay constant, reports: 'In-domain model sensitivity; correlated operating variables were held constant.' with calm explanatory co-variation context."
+    },
+    "coordinated_multi_variable": {
+      "ui_badge": "Coordinated Multi-Variable Scenario",
+      "definition": "Two or more operating controls adjusted simultaneously without auto-modifying unadjusted sensors.",
+      "interpretation": "Evaluates joint model response across multi-sensor operating shifts, subject to empirical distance gating and co-variation checks."
+    }
+  },
+  "prediction_reliability_states": {
+    "in_domain": {
+      "condition": "nn_rms <= empirical_rms_caution and max_feature_z <= empirical_max_z_caution and no empirical consistency notes",
+      "ui_treatment": "Green 'In-Domain Support' badge; directional risk color allowed."
+    },
+    "caution_partial_shift": {
+      "condition": "Within unreliable bounds, but exceeds caution distance or leaves strongly correlated variables fixed (|r| >= 0.78)",
+      "ui_treatment": "Calm 'In-Domain · Correlated Variables Fixed' info styling when distance is in-domain; 'Caution · Near Boundary' amber notice when distance exceeds caution threshold."
+    },
+    "unreliable_out_of_distribution": {
+      "condition": "nn_rms > empirical_rms_unreliable or max_feature_z > empirical_max_z_unreliable",
+      "ui_treatment": "Red 'Unreliable · Out of Distribution' badge, prominent gated warning banner, amber (#f59e0b) metric and chart bar labeled 'Extrapolated (Unreliable)'. Never styled as a green improvement."
+    }
+  },
+  "calibrated_ood_thresholds_from_training_loo": {
+    "uci_hydraulic_447/cooler_severe": {
+      "train_rows": 1627,
+      "numeric_features": 68,
+      "rms_caution": 0.25,
+      "rms_unreliable": 0.74,
+      "max_z_caution": 1.1386,
+      "max_z_unreliable": 2.7985,
+      "held_out_test_eval_n": 578,
+      "held_out_counts": {"in_domain": 473, "caution": 85, "unreliable": 20},
+      "held_out_unreliable_rate_pct": 3.46
+    },
+    "uci_hydraulic_447/pump_severe": {
+      "train_rows": 1654,
+      "numeric_features": 68,
+      "rms_caution": 0.25,
+      "rms_unreliable": 0.55,
+      "max_z_caution": 1.0897,
+      "max_z_unreliable": 2.1058,
+      "held_out_test_eval_n": 551,
+      "held_out_counts": {"in_domain": 483, "caution": 40, "unreliable": 28},
+      "held_out_unreliable_rate_pct": 5.08
+    },
+    "ai4i_2020/machine_failure": {
+      "train_rows": 7500,
+      "numeric_features": 5,
+      "rms_caution": 0.25,
+      "rms_unreliable": 0.55,
+      "max_z_caution": 0.5,
+      "max_z_unreliable": 1.25,
+      "held_out_test_eval_n": 600,
+      "held_out_counts": {"in_domain": 573, "caution": 27, "unreliable": 0},
+      "held_out_unreliable_rate_pct": 0.0
+    },
+    "tep_benchmark/fault_active": {
+      "train_rows": 10580,
+      "numeric_features": 52,
+      "rms_caution": 0.5295,
+      "rms_unreliable": 1.059,
+      "max_z_caution": 2.127,
+      "max_z_unreliable": 3.1905,
+      "held_out_test_eval_n": 600,
+      "held_out_counts": {"in_domain": 486, "caution": 75, "unreliable": 39},
+      "held_out_unreliable_rate_pct": 6.5
+    }
+  },
+  "promoted_model_configuration": {
+    "task": "uci_hydraulic_447/pump_severe",
+    "promotion_decision": "PROMOTE_ENHANCED_CANDIDATE",
+    "artifact_path": "models/module13/uci_hydraulic_447/pump_severe/robust_predictor.joblib",
+    "classifier": "RandomForestClassifier",
+    "model_name": "random_forest",
+    "augmentation_config": {
+      "strategy_name": "clean_plus_multi_sigma",
+      "sigmas": [0.1, 0.25, 0.5],
+      "copies_per_sigma": 1,
+      "augmentation_strength": 1.0,
+      "include_clean_original": true,
+      "preserve_temporal_order": false,
+      "random_seed": 42
+    },
+    "preprocessing_strategy": "standard",
+    "preprocessing_transformer": "ColumnTransformer([('num', StandardScaler(), 68 numeric features)])",
+    "feature_count": 68,
+    "verified_simulator_matches_artifact": true
+  },
+  "scientific_limitations": [
+    "Model-based non-causal statistical sensitivity only — never proves causal intervention effects, optimal maintenance schedules, or physical machine safety.",
+    "Tree ensemble classifiers (RandomForest, HistGradientBoosting) produce piecewise-constant step plateaus rather than smooth physical trajectories.",
+    "Correlated sensors are never automatically modified based solely on correlation; isolated probes hold unadjusted subsystems fixed.",
+    "What-If sensitivity does not replace Level 4 controlled maintenance validation."
+  ],
+  "final_regression_verification": {
+    "command": "python -m unittest discover -s tests -v",
+    "js_syntax_check": "ALL_JS_OK",
+    "total_tests_run": 40,
+    "passed": 40,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 573.744,
+    "status": "OK",
+    "whatif_regression_scenarios_covered": 10
+  }
+}

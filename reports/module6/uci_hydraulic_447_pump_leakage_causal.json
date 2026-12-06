@@ -1,0 +1,361 @@
+{
+  "dataset_id": "uci_hydraulic_447",
+  "data_origin_type": "real_physical_sensor_telemetry",
+  "compatibility_status": "Partially supported",
+  "status": "completed",
+  "method": "Multi-Episode Tigramite PCMCI+ on 1 Hz De-Seasonalized Residuals + FDR + Granger Cross-Check",
+  "regime_description": "Steady-state cycles with severe pump leakage (pump_leakage=2, stable_flag=0) (24 cycles x 60 s = 1440 1 Hz samples)",
+  "sampling_interval_seconds": 1.0,
+  "max_lag_steps": 3,
+  "sample_count": 1440,
+  "evidence_level": "Level 2 \u2014 Candidate Temporal Causal Relationship",
+  "stationarity_transform": "subtracted_optimal_60s_periodic_baseline",
+  "assumptions": [
+    "Within-cycle 1 Hz dynamics analyzed strictly after subtracting the empirical 60 s optimal load profile.",
+    "100 Hz (PS1, PS5, EPS1) and 10 Hz (FS1) channels block-averaged per 1-second bin without interpolation.",
+    "Cycle-to-cycle transitions across cycle_id are excluded because they follow an experimenter-scheduled factorial protocol."
+  ],
+  "limitations": [
+    "High-speed hydraulic transients faster than 1 second are averaged within 1 s bins.",
+    "Virtual channels (CE, SE) are computed from physical flow/temperature/power signals; links to/from CE/SE reflect physical-to-virtual coupling.",
+    "Level 2 candidate temporal relationships only \u2014 no maintenance intervention outcomes exist in UCI 447."
+  ],
+  "nodes": [
+    {
+      "id": "PS1",
+      "label": "Main Working Pressure (PS1)",
+      "unit": "bar",
+      "category": "Pressure",
+      "role": "physical_sensor",
+      "mean_value": 162.988,
+      "std_value": 17.556
+    },
+    {
+      "id": "PS5",
+      "label": "Cooling Circuit Pressure (PS5)",
+      "unit": "bar",
+      "category": "Pressure",
+      "role": "physical_sensor",
+      "mean_value": 9.158,
+      "std_value": 0.576
+    },
+    {
+      "id": "EPS1",
+      "label": "Motor Power Load (EPS1)",
+      "unit": "W",
+      "category": "Power / Load",
+      "role": "physical_sensor",
+      "mean_value": 2549.296,
+      "std_value": 230.053
+    },
+    {
+      "id": "FS1",
+      "label": "Primary Volume Flow (FS1)",
+      "unit": "l/min",
+      "category": "Flow",
+      "role": "physical_sensor",
+      "mean_value": 5.497,
+      "std_value": 3.182
+    },
+    {
+      "id": "TS1",
+      "label": "Cooler Oil Temperature (TS1)",
+      "unit": "\u00b0C",
+      "category": "Temperature",
+      "role": "physical_sensor",
+      "mean_value": 45.473,
+      "std_value": 8.053
+    },
+    {
+      "id": "TS2",
+      "label": "Tank Oil Temperature (TS2)",
+      "unit": "\u00b0C",
+      "category": "Temperature",
+      "role": "physical_sensor",
+      "mean_value": 50.264,
+      "std_value": 7.325
+    },
+    {
+      "id": "VS1",
+      "label": "Hydraulic Vibration (VS1)",
+      "unit": "mm/s",
+      "category": "Vibration",
+      "role": "physical_sensor",
+      "mean_value": 0.627,
+      "std_value": 0.086
+    },
+    {
+      "id": "CE",
+      "label": "Cooling Efficiency (CE)",
+      "unit": "%",
+      "category": "Cooling Efficiency",
+      "role": "virtual_efficiency",
+      "mean_value": 31.347,
+      "std_value": 11.349
+    },
+    {
+      "id": "SE",
+      "label": "System Efficiency Factor (SE)",
+      "unit": "%",
+      "category": "Efficiency",
+      "role": "virtual_efficiency",
+      "mean_value": 48.539,
+      "std_value": 26.992
+    }
+  ],
+  "edges": [
+    {
+      "id": "PS1__EPS1__lag1",
+      "source": "PS1",
+      "target": "EPS1",
+      "lag_steps": 1,
+      "lag_seconds": 1.0,
+      "lag_label": "1 s",
+      "effect_strength": 0.4301,
+      "p_value": 0.0,
+      "q_value": 0.0,
+      "granger_f_stat": 70.94,
+      "granger_p_value": 0.0,
+      "confidence_tier": "High",
+      "evidence_level": "Level 2 \u2014 Candidate Temporal Causal Relationship",
+      "explanation": "Within-cycle fluctuations in Main Working Pressure (PS1) (PS1) precede Motor Power Load (EPS1) (EPS1) by 1 s after removing the 60 s load profile (ParCorr=+0.430, FDR q=4.371e-58)."
+    },
+    {
+      "id": "PS1__EPS1__lag3",
+      "source": "PS1",
+      "target": "EPS1",
+      "lag_steps": 3,
+      "lag_seconds": 3.0,
+      "lag_label": "3 s",
+      "effect_strength": -0.3896,
+      "p_value": 0.0,
+      "q_value": 0.0,
+      "granger_f_stat": 243.051,
+      "granger_p_value": 0.0,
+      "confidence_tier": "High",
+      "evidence_level": "Level 2 \u2014 Candidate Temporal Causal Relationship",
+      "explanation": "Within-cycle fluctuations in Main Working Pressure (PS1) (PS1) precede Motor Power Load (EPS1) (EPS1) by 3 s after removing the 60 s load profile (ParCorr=-0.390, FDR q=4.277e-47)."
+    },
+    {
+      "id": "FS1__SE__lag1",
+      "source": "FS1",
+      "target": "SE",
+      "lag_steps": 1,
+      "lag_seconds": 1.0,
+      "lag_label": "1 s",
+      "effect_strength": 0.3712,
+      "p_value": 0.0,
+      "q_value": 0.0,
+      "granger_f_stat": 324.879,
+      "granger_p_value": 0.0,
+      "confidence_tier": "High",
+      "evidence_level": "Level 2 \u2014 Candidate Temporal Causal Relationship",
+      "explanation": "Within-cycle fluctuations in Primary Volume Flow (FS1) (FS1) precede System Efficiency Factor (SE) (SE) by 1 s after removing the 60 s load profile (ParCorr=+0.371, FDR q=7.562e-43)."
+    },
+    {
+      "id": "SE__TS2__lag1",
+      "source": "SE",
+      "target": "TS2",
+      "lag_steps": 1,
+      "lag_seconds": 1.0,
+      "lag_label": "1 s",
+      "effect_strength": 0.142,
+      "p_value": 0.0,
+      "q_value": 1e-06,
+      "granger_f_stat": 0.046,
+      "granger_p_value": 0.830841,
+      "confidence_tier": "Moderate",
+      "evidence_level": "Level 2 \u2014 Candidate Temporal Causal Relationship",
+      "explanation": "Within-cycle fluctuations in System Efficiency Factor (SE) (SE) precede Tank Oil Temperature (TS2) (TS2) by 1 s after removing the 60 s load profile (ParCorr=+0.142, FDR q=8.979e-07)."
+    },
+    {
+      "id": "PS1__TS1__lag2",
+      "source": "PS1",
+      "target": "TS1",
+      "lag_steps": 2,
+      "lag_seconds": 2.0,
+      "lag_label": "2 s",
+      "effect_strength": -0.1362,
+      "p_value": 1e-06,
+      "q_value": 2e-06,
+      "granger_f_stat": 0.535,
+      "granger_p_value": 0.585514,
+      "confidence_tier": "Moderate",
+      "evidence_level": "Level 2 \u2014 Candidate Temporal Causal Relationship",
+      "explanation": "Within-cycle fluctuations in Main Working Pressure (PS1) (PS1) precede Cooler Oil Temperature (TS1) (TS1) by 2 s after removing the 60 s load profile (ParCorr=-0.136, FDR q=2.211e-06)."
+    },
+    {
+      "id": "FS1__PS1__lag1",
+      "source": "FS1",
+      "target": "PS1",
+      "lag_steps": 1,
+      "lag_seconds": 1.0,
+      "lag_label": "1 s",
+      "effect_strength": -0.0915,
+      "p_value": 0.001004,
+      "q_value": 0.002008,
+      "granger_f_stat": 121.229,
+      "granger_p_value": 0.0,
+      "confidence_tier": "Moderate",
+      "evidence_level": "Level 2 \u2014 Candidate Temporal Causal Relationship",
+      "explanation": "Within-cycle fluctuations in Primary Volume Flow (FS1) (FS1) precede Main Working Pressure (PS1) (PS1) by 1 s after removing the 60 s load profile (ParCorr=-0.092, FDR q=0.002008)."
+    },
+    {
+      "id": "PS1__VS1__lag1",
+      "source": "PS1",
+      "target": "VS1",
+      "lag_steps": 1,
+      "lag_seconds": 1.0,
+      "lag_label": "1 s",
+      "effect_strength": 0.0857,
+      "p_value": 0.00209,
+      "q_value": 0.003583,
+      "granger_f_stat": 12.712,
+      "granger_p_value": 0.000375,
+      "confidence_tier": "Moderate",
+      "evidence_level": "Level 2 \u2014 Candidate Temporal Causal Relationship",
+      "explanation": "Within-cycle fluctuations in Main Working Pressure (PS1) (PS1) precede Hydraulic Vibration (VS1) (VS1) by 1 s after removing the 60 s load profile (ParCorr=+0.086, FDR q=0.003583)."
+    },
+    {
+      "id": "VS1__TS2__lag3",
+      "source": "VS1",
+      "target": "TS2",
+      "lag_steps": 3,
+      "lag_seconds": 3.0,
+      "lag_label": "3 s",
+      "effect_strength": -0.0787,
+      "p_value": 0.00472,
+      "q_value": 0.007079,
+      "granger_f_stat": 2.105,
+      "granger_p_value": 0.097792,
+      "confidence_tier": "Moderate",
+      "evidence_level": "Level 2 \u2014 Candidate Temporal Causal Relationship",
+      "explanation": "Within-cycle fluctuations in Hydraulic Vibration (VS1) (VS1) precede Tank Oil Temperature (TS2) (TS2) by 3 s after removing the 60 s load profile (ParCorr=-0.079, FDR q=0.007079)."
+    },
+    {
+      "id": "EPS1__PS1__lag2",
+      "source": "EPS1",
+      "target": "PS1",
+      "lag_steps": 2,
+      "lag_seconds": 2.0,
+      "lag_label": "2 s",
+      "effect_strength": 0.069,
+      "p_value": 0.013316,
+      "q_value": 0.016751,
+      "granger_f_stat": 28.551,
+      "granger_p_value": 0.0,
+      "confidence_tier": "Tentative",
+      "evidence_level": "Level 2 \u2014 Candidate Temporal Causal Relationship",
+      "explanation": "Within-cycle fluctuations in Motor Power Load (EPS1) (EPS1) precede Main Working Pressure (PS1) (PS1) by 2 s after removing the 60 s load profile (ParCorr=+0.069, FDR q=0.01675)."
+    },
+    {
+      "id": "TS2__VS1__lag2",
+      "source": "TS2",
+      "target": "VS1",
+      "lag_steps": 2,
+      "lag_seconds": 2.0,
+      "lag_label": "2 s",
+      "effect_strength": 0.0685,
+      "p_value": 0.013959,
+      "q_value": 0.016751,
+      "granger_f_stat": 23.89,
+      "granger_p_value": 0.0,
+      "confidence_tier": "Tentative",
+      "evidence_level": "Level 2 \u2014 Candidate Temporal Causal Relationship",
+      "explanation": "Within-cycle fluctuations in Tank Oil Temperature (TS2) (TS2) precede Hydraulic Vibration (VS1) (VS1) by 2 s after removing the 60 s load profile (ParCorr=+0.068, FDR q=0.01675)."
+    },
+    {
+      "id": "FS1__EPS1__lag1",
+      "source": "FS1",
+      "target": "EPS1",
+      "lag_steps": 1,
+      "lag_seconds": 1.0,
+      "lag_label": "1 s",
+      "effect_strength": -0.0634,
+      "p_value": 0.022889,
+      "q_value": 0.02497,
+      "granger_f_stat": 225.36,
+      "granger_p_value": 0.0,
+      "confidence_tier": "Tentative",
+      "evidence_level": "Level 2 \u2014 Candidate Temporal Causal Relationship",
+      "explanation": "Within-cycle fluctuations in Primary Volume Flow (FS1) (FS1) precede Motor Power Load (EPS1) (EPS1) by 1 s after removing the 60 s load profile (ParCorr=-0.063, FDR q=0.02497)."
+    },
+    {
+      "id": "SE__FS1__lag1",
+      "source": "SE",
+      "target": "FS1",
+      "lag_steps": 1,
+      "lag_seconds": 1.0,
+      "lag_label": "1 s",
+      "effect_strength": -0.0579,
+      "p_value": 0.037564,
+      "q_value": 0.037564,
+      "granger_f_stat": 17.321,
+      "granger_p_value": 3.3e-05,
+      "confidence_tier": "Tentative",
+      "evidence_level": "Level 2 \u2014 Candidate Temporal Causal Relationship",
+      "explanation": "Within-cycle fluctuations in System Efficiency Factor (SE) (SE) precede Primary Volume Flow (FS1) (FS1) by 1 s after removing the 60 s load profile (ParCorr=-0.058, FDR q=0.03756)."
+    }
+  ],
+  "suspected_pathways": [
+    {
+      "target": "TS1",
+      "nodes": [
+        "FS1",
+        "PS1",
+        "TS1"
+      ],
+      "edge_ids": [
+        "FS1__PS1__lag1",
+        "PS1__TS1__lag2"
+      ],
+      "total_lag_seconds": 3.0,
+      "min_strength": 0.091,
+      "evidence_level": "Level 2 \u2014 Candidate Temporal Causal Relationship"
+    },
+    {
+      "target": "SE",
+      "nodes": [
+        "FS1",
+        "SE"
+      ],
+      "edge_ids": [
+        "FS1__SE__lag1"
+      ],
+      "total_lag_seconds": 1.0,
+      "min_strength": 0.371,
+      "evidence_level": "Level 2 \u2014 Candidate Temporal Causal Relationship"
+    },
+    {
+      "target": "VS1",
+      "nodes": [
+        "FS1",
+        "PS1",
+        "VS1"
+      ],
+      "edge_ids": [
+        "FS1__PS1__lag1",
+        "PS1__VS1__lag1"
+      ],
+      "total_lag_seconds": 2.0,
+      "min_strength": 0.086,
+      "evidence_level": "Level 2 \u2014 Candidate Temporal Causal Relationship"
+    },
+    {
+      "target": "VS1",
+      "nodes": [
+        "SE",
+        "TS2",
+        "VS1"
+      ],
+      "edge_ids": [
+        "SE__TS2__lag1",
+        "TS2__VS1__lag2"
+      ],
+      "total_lag_seconds": 3.0,
+      "min_strength": 0.069,
+      "evidence_level": "Level 2 \u2014 Candidate Temporal Causal Relationship"
+    }
+  ],
+  "generated_at_utc": "2026-12-04T09:02:35.715236+00:00"
+}
