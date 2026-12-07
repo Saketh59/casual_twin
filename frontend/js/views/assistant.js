@@ -1,11 +1,10 @@
 /**
- * Grounded Industrial AI Assistant Chat View (Ollama + Verified Evidence)
- * Connects to local Ollama models strictly grounded in verified CausalTwin
- * evidence packets, with automatic fallback if Ollama is stopped.
+ * Grounded Industrial AI Assistant Chat View
+ * Light conversational workspace backed by Ollama + verified CausalTwin evidence citations.
  */
 
-import { ApiClient } from "../api.js?v=20261206e";
-import { escapeHtml, humanizeLabel, showToast } from "../components.js?v=20261206e";
+import { ApiClient } from "../api.js?v=20261207r6";
+import { escapeHtml, humanizeLabel, showToast } from "../components.js?v=20261207r6";
 
 const SUGGESTED = [
   "Why is this machine at risk?",
@@ -18,12 +17,73 @@ const SUGGESTED = [
   "What are the limitations of this analysis?",
 ];
 
+function formatInlineMarkdown(escapedLine) {
+  const codeSpans = [];
+  let text = escapedLine.replace(/`([^`]+)`/g, (_, code) => {
+    const idx = codeSpans.length;
+    codeSpans.push(`<code class="chat-md-code">${code}</code>`);
+    return `@@CODESPAN_${idx}@@`;
+  });
+  text = text.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  text = text.replace(/(^|[\s(])\*([^*]+?)\*(?=[\s).,!?:;]|$)/g, "$1<em>$2</em>");
+  // Highlight verified sensor identifiers outside placeholders/tags cleanly
+  text = text.replace(
+    /\b((?:PS|TS|FS|VS)[1-6]|EPS1|CP|CE|SE|XMEAS_\d+|XMV_\d+|[A-Za-z0-9]+_(?:mean|std|min|max))\b/g,
+    '<span class="chat-sensor-token">$1</span>'
+  );
+  return text.replace(/@@CODESPAN_(\d+)@@/g, (_, idx) => codeSpans[Number(idx)] || "");
+}
+
 function formatAssistantText(rawText) {
-  // Safely escape HTML, then convert simple line breaks & **bold** cleanly.
-  const escaped = escapeHtml(rawText);
-  return escaped
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/\n/g, "<br/>");
+  const escaped = escapeHtml(rawText || "");
+  const lines = escaped.split(/\r?\n/);
+  const out = [];
+  let listType = null;
+
+  const closeList = () => {
+    if (listType) {
+      out.push(`</${listType}>`);
+      listType = null;
+    }
+  };
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      closeList();
+      continue;
+    }
+    const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+    if (hMatch) {
+      closeList();
+      out.push(`<h4 class="chat-md-h">${formatInlineMarkdown(hMatch[2])}</h4>`);
+      continue;
+    }
+    const ulMatch = trimmed.match(/^[-*]\s+(.+)$/);
+    if (ulMatch) {
+      if (listType !== "ul") {
+        closeList();
+        listType = "ul";
+        out.push('<ul class="chat-md-list">');
+      }
+      out.push(`<li>${formatInlineMarkdown(ulMatch[1])}</li>`);
+      continue;
+    }
+    const olMatch = trimmed.match(/^\d+[.)]\s+(.+)$/);
+    if (olMatch) {
+      if (listType !== "ol") {
+        closeList();
+        listType = "ol";
+        out.push('<ol class="chat-md-list">');
+      }
+      out.push(`<li>${formatInlineMarkdown(olMatch[1])}</li>`);
+      continue;
+    }
+    closeList();
+    out.push(`<p class="chat-md-p">${formatInlineMarkdown(trimmed)}</p>`);
+  }
+  closeList();
+  return out.join("") || '<p class="chat-md-p"></p>';
 }
 
 export async function renderAssistantView(container, state, handlers) {
@@ -36,7 +96,7 @@ export async function renderAssistantView(container, state, handlers) {
         model_name: state.ollamaModel || "auto",
         answer:
           `Ready to analyze '${state.datasetId}' (${humanizeLabel(state.taskName)}). ` +
-          "Ask any question—such as pressure behavior, temperature shifts, causal pathways, or noise robustness—using your local Ollama model grounded in verified telemetry.",
+          "Ask any question about sensor deviations, fault risk drivers, candidate causal pathways, noise robustness, or scientific limitations.",
         evidence_references: [],
         graph_links: [],
         analysis_links: [],
@@ -50,7 +110,7 @@ export async function renderAssistantView(container, state, handlers) {
   try {
     ollamaInfo = await ApiClient.getAssistantModels();
   } catch (_) {
-    // fallback silently to unavailable indicator
+    // fallback cleanly to deterministic indicator
   }
 
   if (!state.ollamaModel || (ollamaInfo.models.length && !ollamaInfo.models.includes(state.ollamaModel))) {
@@ -59,8 +119,8 @@ export async function renderAssistantView(container, state, handlers) {
 
   const modelSelectHtml = ollamaInfo.available
     ? `
-      <label class="control-group">
-        <span class="control-label">Local Ollama Model</span>
+      <label class="control-group" style="flex-direction:row;align-items:center;gap:6px;">
+        <span class="control-label">Ollama Model</span>
         <select id="assistant-model-select" class="select-input">
           ${ollamaInfo.models
             .map(
@@ -71,7 +131,7 @@ export async function renderAssistantView(container, state, handlers) {
         </select>
       </label>
     `
-    : `<span class="badge status-attention">Ollama Offline (Fallback Active)</span>`;
+    : `<span class="badge status-attention">Ollama Offline (Grounded Fallback Active)</span>`;
 
   function renderMessages() {
     const msgContainer = document.getElementById("chat-messages");
@@ -90,6 +150,24 @@ export async function renderAssistantView(container, state, handlers) {
             ? `<span class="badge status-attention" style="margin-bottom:8px;">Grounded Fallback</span>`
             : "";
 
+        const gChk = p.grounding_check || null;
+        const isStreaming = Boolean(p.streaming);
+        const streamBadge = isStreaming
+          ? `<span class="badge status-attention" style="margin-bottom:8px;">Streaming...</span>`
+          : "";
+        const groundingBadge = !isStreaming && gChk && p.backend_used !== "ready" && p.backend_used !== "error"
+          ? gChk.grounding_guard_triggered
+            ? `<span class="badge status-attention" style="margin-bottom:8px;">Grounding Guard Fallback (Rejected: ${escapeHtml((gChk.rejected_claims || []).join(", "))})</span>`
+            : `<span class="badge badge-evidence" style="margin-bottom:8px;">Grounding Verified &middot; ${Number(gChk.packet_matched_count || 0)} packet + ${Number(gChk.derived_matched_count || 0)} derived</span>`
+          : "";
+
+        const traceRows = ((gChk && gChk.claim_trace) || []).slice(0, 6);
+        const traceHtml = traceRows.length
+          ? `<div class="ref-item" style="margin-top:8px;"><strong>Numeric &amp; Sensor Grounding Trace</strong><br/>${traceRows
+              .map((t) => `<span class="mono">${escapeHtml(t.token)}</span> (${escapeHtml(t.category)})`)
+              .join(" &middot; ")}</div>`
+          : "";
+
         const refsHtml = (p.evidence_references || []).length
           ? `
             <details class="evidence-panel" style="margin-top:10px;">
@@ -103,12 +181,13 @@ export async function renderAssistantView(container, state, handlers) {
                     (r) => `
                       <div class="ref-item" style="margin-top:6px;">
                         <strong>${escapeHtml(r.module)}</strong> &middot;
-                        <span style="color:var(--accent-cyan);">${escapeHtml(r.evidence_level)}</span><br/>
+                        <span style="color:var(--accent);font-weight:600;">${escapeHtml(r.evidence_level)}</span><br/>
                         ${escapeHtml(r.detail)}
                       </div>
                     `
                   )
                   .join("")}
+                ${traceHtml}
               </div>
             </details>
           `
@@ -122,9 +201,9 @@ export async function renderAssistantView(container, state, handlers) {
           .join("");
 
         return `
-          <div class="chat-msg assistant">
-            ${engineBadge ? `<div>${engineBadge}</div>` : ""}
-            <div style="line-height:1.58;">${formatAssistantText(p.answer)}</div>
+          <div class="chat-msg assistant" ${isStreaming ? 'data-streaming="1"' : ""}>
+            ${(engineBadge || groundingBadge || streamBadge) ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">${streamBadge}${engineBadge}${groundingBadge}</div>` : ""}
+            <div ${isStreaming ? 'id="streaming-chat-body"' : ""} style="line-height:1.6;">${formatAssistantText(p.answer || (isStreaming ? "Querying verified telemetry..." : ""))}</div>
             ${refsHtml}
             ${links ? `<div class="toolbar-group" style="margin-top:10px;">${links}</div>` : ""}
           </div>
@@ -140,7 +219,7 @@ export async function renderAssistantView(container, state, handlers) {
 
   const chipsHtml = SUGGESTED.map(
     (q) =>
-      `<button type="button" class="pill-btn assistant-chip" data-question="${escapeHtml(q)}" style="text-align:left;">${escapeHtml(q)}</button>`
+      `<button type="button" class="pill-btn assistant-chip" data-question="${escapeHtml(q)}" style="text-align:left;border-radius:var(--radius-sm);padding:8px 10px;">${escapeHtml(q)}</button>`
   ).join("");
 
   container.innerHTML = `
@@ -160,21 +239,21 @@ export async function renderAssistantView(container, state, handlers) {
         <div class="chat-messages" id="chat-messages"></div>
 
         <form class="chat-input-row" id="chat-form">
-          <input type="text" id="chat-input" class="text-input" placeholder="Ask about pressure, temperature, causal links, corrective actions, or limitations..." required />
+          <input type="text" id="chat-input" class="text-input" placeholder="Ask about pressure, temperature, causal pathways, or model limitations..." required />
           <button type="submit" class="btn-primary" id="chat-send-btn">Ask</button>
         </form>
       </article>
 
       <aside class="card" style="display:flex;flex-direction:column;gap:12px;">
-        <div class="card-header">
-          <h2 class="card-title">Suggested Questions</h2>
+        <div class="card-header" style="margin-bottom:2px;">
+          <h2 class="card-title">Suggested Prompts</h2>
         </div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;flex-direction:column;gap:7px;">
           ${chipsHtml}
         </div>
-        <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--border-subtle);">
+        <div style="margin-top:auto;padding-top:10px;border-top:1px solid var(--border);">
           <p class="card-summary">
-            Powered by your local Ollama model strictly grounded in verified telemetry, diagnostics, and stress benchmarks.
+            Every response is strictly grounded in observed telemetry, diagnostics, causal candidates, and scientific decision gates.
           </p>
         </div>
       </aside>
@@ -200,38 +279,72 @@ export async function renderAssistantView(container, state, handlers) {
       }));
 
     history.push({ role: "user", text: trimmed });
+    const draftEntry = {
+      role: "assistant",
+      payload: {
+        streaming: true,
+        backend_used: "streaming",
+        model_name: state.ollamaModel || "auto",
+        answer: "",
+        evidence_references: [],
+        graph_links: [],
+        analysis_links: [],
+      },
+    };
+    history.push(draftEntry);
     renderMessages();
 
     const sendBtn = document.getElementById("chat-send-btn");
     if (sendBtn) {
       sendBtn.disabled = true;
-      sendBtn.textContent = "Thinking...";
+      sendBtn.textContent = "Streaming...";
     }
 
     try {
-      const resp = await ApiClient.askAssistant({
-        dataset_id: state.datasetId,
-        question: trimmed,
-        task_name: state.taskName,
-        record_pos: state.recordPos,
-        model_name: state.ollamaModel || null,
-        history: priorTurns,
-        use_ollama: true,
-      });
-      history.push({ role: "assistant", payload: resp });
+      const resp = await ApiClient.askAssistantStream(
+        {
+          dataset_id: state.datasetId,
+          question: trimmed,
+          task_name: state.taskName,
+          record_pos: state.recordPos,
+          model_name: state.ollamaModel || null,
+          history: priorTurns,
+          use_ollama: true,
+        },
+        {
+          onMeta: (meta) => {
+            draftEntry.payload.evidence_references = meta.evidence_references || [];
+            draftEntry.payload.graph_links = meta.graph_links || [];
+            draftEntry.payload.analysis_links = meta.analysis_links || [];
+          },
+          onToken: (tok) => {
+            draftEntry.payload.answer += tok.delta || "";
+            const liveBody = document.getElementById("streaming-chat-body");
+            if (liveBody) {
+              liveBody.innerHTML = formatAssistantText(draftEntry.payload.answer);
+              const msgContainer = document.getElementById("chat-messages");
+              if (msgContainer) msgContainer.scrollTop = msgContainer.scrollHeight;
+            }
+          },
+          onFinal: (finalEvt) => {
+            draftEntry.payload = { ...finalEvt, streaming: false };
+          },
+        }
+      );
+      if (resp && draftEntry.payload.streaming) {
+        draftEntry.payload = { ...resp, streaming: false };
+      }
       renderMessages();
     } catch (err) {
       showToast(err.message);
-      history.push({
-        role: "assistant",
-        payload: {
-          backend_used: "error",
-          answer: `Unable to query assistant: ${err.message}`,
-          evidence_references: [],
-          graph_links: [],
-          analysis_links: [],
-        },
-      });
+      draftEntry.payload = {
+        streaming: false,
+        backend_used: "error",
+        answer: `Unable to query assistant: ${err.message}`,
+        evidence_references: [],
+        graph_links: [],
+        analysis_links: [],
+      };
       renderMessages();
     } finally {
       if (sendBtn) {

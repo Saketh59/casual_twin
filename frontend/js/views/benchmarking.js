@@ -1,9 +1,9 @@
 /**
- * Stress Testing, Reproducible Benchmarking & Noise Resilience View (Section 13)
- * Displays genuine Module 12 & Module 13 experimental metrics and audit decisions.
+ * Stress Testing, Benchmarking, Dynamic Drift & Fault Injection View
+ * Light-theme performance charts, model validation tables, drift detector, and interactive fault lab.
  */
 
-import { ApiClient } from "../api.js?v=20261206e";
+import { ApiClient } from "../api.js?v=20261207r6";
 import {
   bindEvidenceToggles,
   createEvidencePanel,
@@ -11,7 +11,8 @@ import {
   escapeHtml,
   humanizeLabel,
   originBadge,
-} from "../components.js?v=20261206e";
+  statusBadge,
+} from "../components.js?v=20261207r6";
 
 function buildDriftAndFaultLabHtml(drift, channels) {
   const predDrift = drift?.prediction_drift;
@@ -24,7 +25,7 @@ function buildDriftAndFaultLabHtml(drift, channels) {
           <td class="mono">${Number(d.psi).toFixed(4)}</td>
           <td class="mono">${Number(d.ks_stat).toFixed(3)} (p=${Number(d.ks_p_value).toExponential(1)})</td>
           <td class="mono">${d.mean_shift_sigma >= 0 ? "+" : ""}${Number(d.mean_shift_sigma).toFixed(2)}&sigma;</td>
-          <td><span class="badge ${d.status === "Stable" ? "status-healthy" : d.status === "Moderate Shift" ? "status-attention" : "status-critical"}">${escapeHtml(d.status)}</span></td>
+          <td>${statusBadge(d.status)}</td>
         </tr>
       `
     )
@@ -42,7 +43,7 @@ function buildDriftAndFaultLabHtml(drift, channels) {
             <h2 class="card-title">Dynamic Feature &amp; Model Drift Monitor</h2>
             <p class="card-summary">${escapeHtml(drift?.reference_label || "Reference")} &rarr; ${escapeHtml(drift?.current_label || "Holdout")}</p>
           </div>
-          <span class="badge ${drift?.overall_status === "Stable" ? "status-healthy" : drift?.overall_status === "Moderate Shift" ? "status-attention" : "status-critical"}">${escapeHtml(drift?.overall_status || "Unavailable")}</span>
+          ${statusBadge(drift?.overall_status || "Attention Required")}
         </div>
         ${
           predDrift
@@ -74,7 +75,7 @@ function buildDriftAndFaultLabHtml(drift, channels) {
         <div class="card-header">
           <div>
             <h2 class="card-title">Interactive Automated Fault Injection Lab</h2>
-            <p class="card-summary">Inject synthetic sensor faults on holdout samples to measure pipeline robustness.</p>
+            <p class="card-summary">Inject synthetic sensor perturbations onto holdout records to measure model resilience.</p>
           </div>
           <span class="badge badge-evidence">On-Demand Stress</span>
         </div>
@@ -105,7 +106,7 @@ function buildDriftAndFaultLabHtml(drift, channels) {
           </div>
         </div>
         <div id="fi-result-box" style="margin-top:14px;">
-          <p class="card-summary">Select a fault type and click <strong>Run Fault Injection</strong> to compare clean vs. perturbed holdout performance.</p>
+          <p class="card-summary">Select parameters above and click <strong>Run Fault Injection</strong> to compare clean vs. perturbed performance.</p>
         </div>
       </article>
     </section>
@@ -186,18 +187,20 @@ export async function renderBenchmarkingView(container, state) {
   if (!payload.module12_benchmark && !payload.module13_robustness) {
     const promo = payload.promotion_decision || {};
     container.innerHTML = `
-      <section class="empty-state">
-        <div style="margin-bottom:10px;">${originBadge(payload.data_origin_type)}</div>
-        <h2>Stress Curves Not Available (Unsupervised Dataset)</h2>
-        <p>
-          ${escapeHtml(promo.rationale || "Supervised stress curves require a binary target column.")}
-        </p>
+      <section class="onboarding-hero" style="flex-direction:column;align-items:flex-start;">
+        <div class="toolbar-group">
+          ${originBadge(payload.data_origin_type)}
+          <span class="badge status-attention">Unsupervised Dataset</span>
+        </div>
+        <h2 style="margin:6px 0 4px;">Supervised Noise Curves Unavailable</h2>
+        <p>${escapeHtml(promo.rationale || "Supervised stress curves require a labeled binary target column.")}</p>
       </section>
       ${buildDriftAndFaultLabHtml(drift, channels)}
     `;
     bindFaultInjectionControls(container, state);
     return;
   }
+
   const m12 = payload.module12_benchmark || {};
   const m13 = payload.module13_robustness || {};
   const promo = payload.promotion_decision || {};
@@ -224,7 +227,7 @@ export async function renderBenchmarkingView(container, state) {
           <td class="mono">&sigma; = ${r.noise_sigma}</td>
           <td class="mono">${r.baseline_metrics.pr_auc.toFixed(4)} (${r.baseline_pr_auc_retention_pct.toFixed(1)}%)</td>
           <td class="mono">${r.enhanced_metrics.pr_auc.toFixed(4)} (${r.enhanced_pr_auc_retention_pct.toFixed(1)}%)</td>
-          <td class="mono" style="color:${r.pr_auc_improvement >= 0 ? "#34d399" : "#fb7185"};">${r.pr_auc_improvement >= 0 ? "+" : ""}${r.pr_auc_improvement.toFixed(4)}</td>
+          <td class="mono" style="font-weight:600;color:${r.pr_auc_improvement >= 0 ? "var(--status-healthy)" : "var(--status-critical)"};">${r.pr_auc_improvement >= 0 ? "+" : ""}${r.pr_auc_improvement.toFixed(4)}</td>
           <td class="mono">${(r.baseline_metrics.false_alarm_rate * 100).toFixed(2)}% &rarr; ${(r.enhanced_metrics.false_alarm_rate * 100).toFixed(2)}%</td>
         </tr>
       `
@@ -267,13 +270,31 @@ export async function renderBenchmarkingView(container, state) {
           <td><span class="badge ${f.status === "evaluated" ? "badge-evidence" : "status-attention"}">${escapeHtml(f.status)}</span></td>
           <td class="mono">${f.baseline_pr_auc !== null ? f.baseline_pr_auc.toFixed(4) : "N/A"}</td>
           <td class="mono">${f.enhanced_pr_auc !== null ? f.enhanced_pr_auc.toFixed(4) : "N/A"}</td>
-          <td class="mono">${f.pr_auc_delta !== null ? `${f.pr_auc_delta >= 0 ? "+" : ""}${f.pr_auc_delta.toFixed(4)}` : "N/A"}</td>
+          <td class="mono" style="font-weight:600;color:${(f.pr_auc_delta ?? 0) >= 0 ? "var(--status-healthy)" : "var(--status-critical)"};">${f.pr_auc_delta !== null ? `${f.pr_auc_delta >= 0 ? "+" : ""}${f.pr_auc_delta.toFixed(4)}` : "N/A"}</td>
         </tr>
       `
     )
     .join("");
 
   container.innerHTML = `
+    <section class="hero-summary-card">
+      <div class="card-header" style="margin-bottom:0;">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            ${promoBadge}
+            ${originBadge(payload.data_origin_type)}
+            <span class="badge badge-evidence">${escapeHtml(humanizeLabel(payload.task_name))}</span>
+          </div>
+          <h2 style="margin:0;font-size:18px;font-weight:700;color:var(--text-primary);">
+            Stress Testing &amp; Model Promotion Policy
+          </h2>
+          <p class="card-summary" style="margin-top:4px;color:var(--text-secondary);">
+            ${escapeHtml(promo.rationale || "Paired baseline vs. noise-resilient validation under standardized Gaussian noise, channel dropouts, and fault scenarios.")}
+          </p>
+        </div>
+      </div>
+    </section>
+
     <section class="two-col-grid">
       <article class="card">
         <div class="card-header">
@@ -285,8 +306,8 @@ export async function renderBenchmarkingView(container, state) {
 
       <article class="card">
         <div class="card-header">
-          <h2 class="card-title">Sensor-Group Dropout Fragility</h2>
-          <span class="badge badge-evidence">PR-AUC Drop</span>
+          <h2 class="card-title">Sensor-Channel Dropout Fragility</h2>
+          <span class="badge badge-evidence">PR-AUC Drop When Frozen</span>
         </div>
         <div id="bench-dropout-plot" class="plot-box"></div>
       </article>
@@ -393,7 +414,7 @@ export async function renderBenchmarkingView(container, state) {
             type: "scatter",
             mode: "lines+markers",
             name: `Baseline (${baseSum.model_name})`,
-            line: { color: "#3b82f6", width: 2.5 },
+            line: { color: "#64717D", width: 2.5 },
           },
           {
             x: perSigma.map((p) => p.noise_sigma),
@@ -401,10 +422,11 @@ export async function renderBenchmarkingView(container, state) {
             type: "scatter",
             mode: "lines+markers",
             name: `Enhanced (${enhSum.model_name})`,
-            line: { color: "#22d3ee", width: 2.5 },
+            line: { color: "#315CFF", width: 2.5 },
           },
         ],
         createPlotlyLayout({
+          margin: { t: 54, r: 22, b: 48, l: 58 },
           xaxis: { title: "Gaussian Noise Severity (sigma)" },
           yaxis: { title: "Test PR-AUC", range: [0, 1.05] },
         }),
@@ -422,11 +444,11 @@ export async function renderBenchmarkingView(container, state) {
             y: rev.map((d) => d.dropped_group),
             type: "bar",
             orientation: "h",
-            marker: { color: "#f59e0b" },
+            marker: { color: "#D97706" },
           },
         ],
         createPlotlyLayout({
-          margin: { t: 18, r: 20, b: 40, l: 195 },
+          margin: { t: 20, r: 22, b: 44, l: 195 },
           xaxis: { type: "linear", title: "PR-AUC Drop When Frozen", rangemode: "tozero" },
           yaxis: { type: "category", automargin: true },
         }),

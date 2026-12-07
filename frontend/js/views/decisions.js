@@ -1,17 +1,17 @@
 /**
- * Interventions, Timing & Side-Effect Scientific Gating View (Section 13)
- * Strictly communicates unavailable/insufficient-evidence status rather than
- * inventing repair ROI, safe windows, or side-effect estimates.
+ * Interventions, Timing & Side-Effect Scientific Gating View
+ * Explicitly presents validation gates, safety constraints, missing records, and audit exports.
  */
 
-import { ApiClient } from "../api.js?v=20261206e";
+import { ApiClient } from "../api.js?v=20261207r6";
 import {
   bindEvidenceToggles,
   createEvidencePanel,
   escapeHtml,
   humanizeLabel,
   originBadge,
-} from "../components.js?v=20261206e";
+  triggerAuditPdfDownload,
+} from "../components.js?v=20261207r6";
 
 export async function renderDecisionsView(container, state) {
   const gate = await ApiClient.getDecisions(state.datasetId);
@@ -34,22 +34,33 @@ export async function renderDecisionsView(container, state) {
         <tr>
           <td><strong>${escapeHtml(humanizeLabel(dim))}</strong></td>
           <td><span class="badge status-critical">${escapeHtml(humanizeLabel(side.side_effect_compatibility))}</span></td>
-          <td class="card-summary">Requires logged maintenance trials</td>
+          <td class="card-summary">Requires controlled maintenance intervention logs</td>
         </tr>
       `
     )
     .join("");
 
   container.innerHTML = `
-    <section class="card">
-      <div class="card-header">
+    <section class="hero-summary-card">
+      <div class="card-header" style="margin-bottom:0;">
         <div>
-          <h2 class="card-title">Maintenance Decisions &amp; Validation Gate</h2>
-          <p class="card-summary" style="color:var(--text-primary);margin-top:4px;">
-            Automated repair prescriptions, timing windows, and side-effect estimates are withheld whenever controlled maintenance trial records are missing.
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <span class="badge status-attention">Scientific Evidence Gate Active</span>
+            ${originBadge(gate.data_origin_type)}
+          </div>
+          <h2 style="margin:0;font-size:19px;font-weight:700;color:var(--text-primary);">
+            Maintenance Decisions, Timing Windows &amp; Safety Gates
+          </h2>
+          <p class="card-summary" style="color:var(--text-secondary);margin-top:4px;">
+            Automated repair prescriptions, timing curves, and cost trade-offs are strictly withheld unless verified intervention trials and cost tables exist.
           </p>
         </div>
-        ${originBadge(gate.data_origin_type)}
+        <div class="toolbar-group">
+          <span class="badge badge-evidence hidden" id="decisions-synthesis-badge"></span>
+          <button type="button" class="btn-primary" id="decisions-download-pdf-btn">Download Audit (PDF)</button>
+          <a class="btn-secondary" href="${escapeHtml(ApiClient.getAuditExportUrl(state.datasetId, "json", state.taskName, state.recordPos))}" download>JSON</a>
+          <a class="btn-secondary" href="${escapeHtml(ApiClient.getAuditExportUrl(state.datasetId, "markdown", state.taskName, state.recordPos))}" download>Markdown</a>
+        </div>
       </div>
     </section>
 
@@ -59,16 +70,16 @@ export async function renderDecisionsView(container, state) {
           <h2 class="card-title">Intervention Optimizer</h2>
           <span class="badge status-critical">${escapeHtml(humanizeLabel(assess.optimization_compatibility))}</span>
         </div>
-        <div class="metric-hero" style="font-size:18px;">Unavailable (Evidence Gap)</div>
+        <div class="metric-hero" style="font-size:18px;">Gated (Evidence Gap)</div>
         <p class="card-summary">${escapeHtml(assess.explanation)}</p>
       </article>
 
       <article class="card">
         <div class="card-header">
-          <h2 class="card-title">Intervention Timing</h2>
+          <h2 class="card-title">Intervention Timing Window</h2>
           <span class="badge status-critical">${escapeHtml(humanizeLabel(timing.timing_compatibility))}</span>
         </div>
-        <div class="metric-hero" style="font-size:18px;">Safe Windows Not Supported</div>
+        <div class="metric-hero" style="font-size:18px;">Safe Windows Unsupported</div>
         <p class="card-summary">${escapeHtml(timing.explanation)}</p>
       </article>
 
@@ -86,15 +97,11 @@ export async function renderDecisionsView(container, state) {
       <div class="card-header">
         <div>
           <h2 class="card-title">Safety-Constrained Multi-Objective Optimization Gate</h2>
-          <p class="card-summary" style="margin-top:4px;">${escapeHtml(multi.explanation || "Multi-objective Pareto repair optimization is withheld until verified maintenance cost tables and controlled intervention outcomes exist.")}</p>
+          <p class="card-summary" style="margin-top:4px;">${escapeHtml(multi.explanation || "Multi-objective Pareto optimization is withheld until verified maintenance costs and intervention outcome logs exist.")}</p>
         </div>
-        <div class="toolbar-group">
-          <span class="badge status-critical">${escapeHtml(humanizeLabel(multi.status || "not_supported"))}</span>
-          <a class="btn-secondary" href="${escapeHtml(ApiClient.getAuditExportUrl(state.datasetId, "json", state.taskName, state.recordPos))}" download>Download Audit (JSON)</a>
-          <a class="btn-secondary" href="${escapeHtml(ApiClient.getAuditExportUrl(state.datasetId, "markdown", state.taskName, state.recordPos))}" download>Download Audit (MD)</a>
-        </div>
+        <span class="badge status-critical">${escapeHtml(humanizeLabel(multi.status || "not_supported"))}</span>
       </div>
-      <div class="two-col-grid" style="margin-top:10px;">
+      <div class="two-col-grid" style="margin-top:8px;">
         <div class="sensor-list">
           ${(multi.objectives || []).map((o) => `<div class="sensor-row"><span class="sensor-name">Objective</span><span class="sensor-val">${escapeHtml(o)}</span></div>`).join("")}
         </div>
@@ -108,7 +115,7 @@ export async function renderDecisionsView(container, state) {
       <article class="card">
         <div class="card-header">
           <h2 class="card-title">Evidence Required to Unlock</h2>
-          <span class="badge status-attention">Maintenance Trials Missing</span>
+          <span class="badge status-attention">Maintenance Records Missing</span>
         </div>
         <ul style="margin:8px 0 0;padding-left:18px;color:var(--text-secondary);display:flex;flex-direction:column;gap:8px;">
           ${missingItems}
@@ -118,7 +125,7 @@ export async function renderDecisionsView(container, state) {
       <article class="card">
         <div class="card-header">
           <h2 class="card-title">Diagnostic Focus Areas</h2>
-          <span class="badge badge-evidence">Inspection Hints Only</span>
+          <span class="badge badge-evidence">Inspection Guidance</span>
         </div>
         <div class="sensor-list">${hintsHtml}</div>
       </article>
@@ -133,7 +140,7 @@ export async function renderDecisionsView(container, state) {
           <thead>
             <tr>
               <th>Impact Dimension</th>
-              <th>Status</th>
+              <th>Gate Status</th>
               <th>Requirement</th>
             </tr>
           </thead>
@@ -146,4 +153,20 @@ export async function renderDecisionsView(container, state) {
   `;
 
   bindEvidenceToggles(container);
+
+  document.getElementById("decisions-download-pdf-btn")?.addEventListener("click", async (e) => {
+    const url = ApiClient.getAuditExportUrl(
+      state.datasetId,
+      "pdf",
+      state.taskName,
+      state.recordPos,
+      true,
+      state.ollamaModel || null
+    );
+    await triggerAuditPdfDownload({
+      btn: e.currentTarget,
+      url,
+      datasetId: state.datasetId,
+    });
+  });
 }

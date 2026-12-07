@@ -7,71 +7,134 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/css/styles.css?v=20261206e" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=20261207r6" />
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
   <script src="https://unpkg.com/cytoscape@3.30.2/dist/cytoscape.min.js" defer></script>
-  <script type="module" src="/static/js/app.js?v=20261206e"></script>
+  <script type="module" src="/static/js/app.js?v=20261207r6"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Sidebar Navigation -->
+  <div class="app-shell" id="app-shell">
+    <!-- Contrasting Dark Graphite Sidebar -->
     <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">CT</div>
-        <div class="brand-copy">
-          <div class="brand-name">CausalTwin</div>
-          <div class="brand-tagline">Discover why failures happen</div>
+        <div class="brand-left">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="6" cy="18" r="3" />
+              <circle cx="18" cy="6" r="3" />
+              <path d="M8.5 15.5 15.5 8.5" />
+              <circle cx="18" cy="18" r="2.5" />
+              <path d="M9 18h6.5" />
+            </svg>
+            <span class="brand-mark-dot"></span>
+          </div>
+          <div class="brand-copy">
+            <div class="brand-name">CausalTwin</div>
+            <div class="brand-tagline">Industrial AI Intelligence</div>
+          </div>
         </div>
-        <button class="sidebar-close" id="sidebar-close-btn" aria-label="Close navigation">&times;</button>
+        <button type="button" class="sidebar-collapse-btn" id="sidebar-collapse-btn" title="Collapse or expand sidebar" aria-label="Toggle sidebar width">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <button type="button" class="sidebar-close" id="sidebar-close-btn" aria-label="Close navigation">&times;</button>
       </div>
 
+      <div class="nav-section-label">Workspace</div>
       <nav class="nav-list" id="nav-list">
-        <button class="nav-item active" data-view="overview">
-          <span class="nav-dot"></span>
-          <span>Overview</span>
+        <button class="nav-item active" data-view="overview" title="Overview">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="1.5" />
+            <rect x="14" y="3" width="7" height="5" rx="1.5" />
+            <rect x="14" y="12" width="7" height="9" rx="1.5" />
+            <rect x="3" y="16" width="7" height="5" rx="1.5" />
+          </svg>
+          <span class="nav-label">Overview</span>
         </button>
-        <button class="nav-item" data-view="monitoring">
-          <span class="nav-dot"></span>
-          <span>Machine Monitoring</span>
+
+        <button class="nav-item" data-view="monitoring" title="Machine Monitoring">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>
+          <span class="nav-label">Machine Monitoring</span>
         </button>
-        <button class="nav-item" data-view="causal">
-          <span class="nav-dot"></span>
-          <span>Causal Graph</span>
+
+        <button class="nav-item" data-view="causal" title="Causal Graph">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="3" />
+            <circle cx="18" cy="8" r="3" />
+            <circle cx="12" cy="18" r="3" />
+            <path d="M8.7 7.2 15.2 7.8" />
+            <path d="M7.5 8.6 10.7 15.3" />
+            <path d="M16.5 10.6 13.4 15.4" />
+          </svg>
+          <span class="nav-label">Causal Graph</span>
         </button>
-        <button class="nav-item" data-view="prediction">
-          <span class="nav-dot"></span>
-          <span>Prediction &amp; XAI</span>
+
+        <button class="nav-item" data-view="prediction" title="Prediction & XAI">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2" />
+            <rect x="9" y="9" width="6" height="6" />
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+          </svg>
+          <span class="nav-label">Prediction &amp; XAI</span>
         </button>
-        <button class="nav-item" data-view="whatif">
-          <span class="nav-dot"></span>
-          <span>What-If Simulator</span>
+
+        <button class="nav-item" data-view="whatif" title="What-If Simulator">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14" />
+            <line x1="4" y1="10" x2="4" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12" y2="3" />
+            <line x1="20" y1="21" x2="20" y2="16" />
+            <line x1="20" y1="12" x2="20" y2="3" />
+            <circle cx="4" cy="12" r="2" />
+            <circle cx="12" cy="10" r="2" />
+            <circle cx="20" cy="14" r="2" />
+          </svg>
+          <span class="nav-label">What-If Simulator</span>
         </button>
-        <button class="nav-item" data-view="decisions">
-          <span class="nav-dot"></span>
-          <span>Interventions &amp; Timing</span>
+
+        <button class="nav-item" data-view="decisions" title="Interventions & Timing">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <span class="nav-label">Interventions &amp; Timing</span>
         </button>
-        <button class="nav-item" data-view="benchmarking">
-          <span class="nav-dot"></span>
-          <span>Stress &amp; Benchmarks</span>
+
+        <button class="nav-item" data-view="benchmarking" title="Stress & Benchmarks">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18" />
+            <path d="M18 17V9" />
+            <path d="M13 17V5" />
+            <path d="M8 17v-3" />
+          </svg>
+          <span class="nav-label">Stress &amp; Benchmarks</span>
         </button>
-        <button class="nav-item" data-view="assistant">
-          <span class="nav-dot"></span>
-          <span>Industrial AI Assistant</span>
+
+        <button class="nav-item" data-view="assistant" title="Industrial AI Assistant">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            <path d="M8 10h8M8 14h5" />
+          </svg>
+          <span class="nav-label">Industrial AI Assistant</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
-        <div class="system-pill" id="backend-health-pill">
+        <div class="system-pill" id="backend-health-pill" title="Backend API connectivity status">
           <span class="pulse-dot"></span>
-          <span>Connecting to backend...</span>
+          <span class="health-text">Connecting to API...</span>
         </div>
         <div class="provenance-footnote">
-          Real datasets &amp; verified artifacts only. Zero synthetic fabrication.
+          Grounded in verified industrial telemetry &amp; explicit scientific evidence gates.
         </div>
       </div>
     </aside>
 
-    <!-- Main Workspace -->
+    <!-- Light Enterprise Workspace -->
     <div class="main-column">
       <header class="topbar">
         <div class="topbar-left">
@@ -81,7 +144,7 @@
           <div>
             <h1 class="page-title" id="page-title">Operational Overview</h1>
             <p class="page-subtitle" id="page-subtitle">
-              Don't just predict failures. Discover why they happen.
+              Real-time asset health, predictive risk drivers, and verified causal evidence.
             </p>
           </div>
         </div>
@@ -90,7 +153,7 @@
           <label class="control-group">
             <span class="control-label">Machine / Dataset</span>
             <select id="dataset-select" class="select-input" aria-label="Select machine dataset">
-              <option value="">No dataset active (Empty State)</option>
+              <option value="">All Datasets (Onboarding)</option>
             </select>
           </label>
 
@@ -108,15 +171,35 @@
             </div>
           </label>
 
-          <div class="origin-badge-wrap" id="origin-badge-wrap"></div>
+          <div class="origin-badge-wrap" id="origin-badge-wrap" style="align-self:center;"></div>
 
           <div class="toolbar-group" style="align-self:flex-end;">
+            <span class="badge badge-evidence hidden" id="audit-synthesis-badge" title="Audit PDF synthesis provenance"></span>
             <button type="button" class="btn-primary" id="open-upload-modal-btn">+ Upload CSV</button>
-            <button type="button" class="btn-secondary hidden" id="export-audit-btn" title="Export verified audit record (JSON)">Export Audit</button>
-            <button type="button" class="btn-secondary hidden" id="delete-custom-ds-btn" title="Delete uploaded CSV dataset">Delete CSV</button>
+            <button type="button" class="btn-secondary hidden" id="export-audit-btn" title="Generate and download LLM-structured PDF audit report">Export Audit (PDF)</button>
+            <button type="button" class="btn-danger-soft btn-secondary hidden" id="delete-custom-ds-btn" title="Delete uploaded CSV dataset">Delete CSV</button>
           </div>
         </div>
       </header>
+
+      <!-- 5-Step Guided Demo Tour Banner -->
+      <section class="demo-tour-bar hidden" id="demo-tour-panel" aria-label="Guided Demo Tour">
+        <div class="demo-tour-top">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="badge badge-highlight" id="tour-step-badge">Step 1 of 5</span>
+            <strong id="tour-step-title" style="font-size:14.5px;color:var(--text-primary);"></strong>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn-secondary" id="tour-prev-btn">Previous</button>
+            <button type="button" class="btn-primary" id="tour-next-btn">Next Step &rsaquo;</button>
+            <button type="button" class="btn-secondary" id="tour-close-btn">Exit Tour</button>
+          </div>
+        </div>
+        <p id="tour-step-desc" class="card-summary" style="margin:6px 0 8px;color:var(--text-primary);"></p>
+        <div class="tour-progress-track" aria-hidden="true">
+          <div class="tour-progress-fill" id="tour-progress-fill" style="width:20%;"></div>
+        </div>
+      </section>
 
       <main class="content-area" id="view-container" aria-live="polite">
         <div class="skeleton-grid">
@@ -133,20 +216,48 @@
   <div class="modal-backdrop hidden" id="csv-upload-modal" role="dialog" aria-modal="true" aria-labelledby="csv-modal-title">
     <div class="modal-dialog card">
       <div class="modal-header">
-        <div>
-          <h2 class="card-title" id="csv-modal-title">Upload CSV Telemetry</h2>
-          <p class="card-summary" style="margin-top:4px;">
-            Ingest custom machine sensor CSV data for monitoring, anomaly or failure prediction, SHAP drivers, temporal causal screening, What-If sensitivity, and AI Assistant Q&amp;A.
-          </p>
+        <div class="modal-title-row">
+          <div class="modal-icon-badge" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="card-title" id="csv-modal-title" style="font-size:17px;">Upload CSV Telemetry</h2>
+            <p class="card-summary" style="margin-top:3px;">
+              Ingest custom industrial CSV measurements for monitoring, prediction, SHAP drivers, causal screening, and drift evaluation.
+            </p>
+          </div>
         </div>
         <button type="button" class="btn-icon" id="csv-upload-close-btn" aria-label="Close upload dialog">&times;</button>
       </div>
       <form id="csv-upload-form" class="modal-body">
-          <label class="control-group">
-            <span class="control-label">CSV Telemetry File (.csv)</span>
-            <input type="file" id="csv-file-input" class="text-input" accept=".csv,text/csv" />
-            <span class="card-summary" id="csv-file-meta">Select a CSV file with numeric sensor columns (minimum 10 rows).</span>
+        <div class="control-group">
+          <span class="control-label">CSV Telemetry File (.csv)</span>
+          <label class="csv-dropzone" id="csv-dropzone" for="csv-file-input">
+            <input type="file" id="csv-file-input" class="csv-file-hidden" accept=".csv,text/csv" />
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="12" y1="18" x2="12" y2="12" />
+                <polyline points="9 15 12 12 15 15" />
+              </svg>
+            </div>
+            <div class="dropzone-title" id="csv-dropzone-title">Drop your .csv file here, or <span style="color:var(--accent);text-decoration:underline;">browse files</span></div>
+            <div class="dropzone-sub" id="csv-file-meta">Numeric sensor columns required (minimum 10 rows)</div>
+            <div class="dropzone-cols hidden" id="csv-dropzone-cols"></div>
           </label>
+          <div class="toolbar-row" style="margin-top:6px;">
+            <span class="card-summary">No CSV handy? Test the pipeline immediately:</span>
+            <div class="toolbar-group">
+              <button type="button" class="pill-btn active" id="load-sample-csv-btn">Load Sample Pump CSV (90 rows)</button>
+              <a class="pill-btn" href="/api/datasets/sample-csv" download="sample_pump_telemetry.csv" style="text-decoration:none;">Download CSV</a>
+            </div>
+          </div>
+        </div>
 
         <div class="form-grid">
           <label class="control-group">
@@ -155,7 +266,7 @@
           </label>
 
           <label class="control-group">
-            <span class="control-label">Data Origin Type</span>
+            <span class="control-label">Data Origin Classification</span>
             <select id="csv-origin-type" class="select-input">
               <option value="user_uploaded_csv" selected>Uploaded CSV Telemetry</option>
               <option value="real_physical_sensor_telemetry">Real Physical Telemetry</option>
@@ -166,23 +277,23 @@
           <label class="control-group">
             <span class="control-label">Target / Fault Column (Optional)</span>
             <select id="csv-target-select" class="select-input">
-              <option value="auto" selected>Auto-detect binary fault target (or Unsupervised)</option>
-              <option value="__none__">None (Unsupervised Anomaly Detection)</option>
+              <option value="auto" selected>Auto-detect binary target</option>
+              <option value="__none__">None (Unsupervised only)</option>
             </select>
           </label>
 
           <label class="control-group">
             <span class="control-label">Time / Sequence Column (Optional)</span>
             <select id="csv-time-select" class="select-input">
-              <option value="auto" selected>Auto-detect timestamp or cycle index</option>
-              <option value="__none__">None (Treat rows as ordered)</option>
+              <option value="auto" selected>Auto-detect time or cycle index</option>
+              <option value="__none__">None (Row order only)</option>
             </select>
           </label>
 
-          <label class="control-group">
-            <span class="control-label">Healthy Baseline Mode</span>
+          <label class="control-group span-2">
+            <span class="control-label">Healthy Baseline Reference</span>
             <select id="csv-baseline-mode" class="select-input">
-              <option value="auto" selected>Auto (Normal/0 rows if labeled, else first 40%)</option>
+              <option value="auto" selected>Auto (Normal/0 rows if labeled, else first 40% segment)</option>
               <option value="healthy_subset">Healthy / First 40% Segment</option>
               <option value="full_dataset">Full Dataset Reference</option>
             </select>
@@ -197,6 +308,24 @@
         </div>
       </form>
     </div>
+  </div>
+
+  <!-- Startup Guided Demo Tour Notification -->
+  <div class="tour-invite-backdrop hidden" id="demo-tour-invite" role="dialog" aria-modal="true" aria-label="Demo Tour Notification">
+    <aside class="tour-invite-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span class="badge badge-highlight">Guided Showcase</span>
+        <button type="button" class="btn-icon" id="dismiss-demo-tour-x" aria-label="Dismiss demo tour notification" style="width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:17px;line-height:1;">&times;</button>
+      </div>
+      <h3 class="tour-invite-title">Take the 5-Step Demo Tour?</h3>
+      <p class="tour-invite-desc">
+        Walk through real hydraulic failure triage, SHAP vs. PCMCI+, OOD safety guardrails, and grounded AI explanations.
+      </p>
+      <div class="toolbar-group" style="margin-top:14px;">
+        <button type="button" class="btn-primary" id="start-demo-tour-btn">Start Demo Tour</button>
+        <button type="button" class="btn-secondary" id="dismiss-demo-tour-btn">Exit</button>
+      </div>
+    </aside>
   </div>
 
   <!-- Toast Notification Container -->

@@ -1,20 +1,19 @@
 /**
- * Machine Monitoring & Sensor Telemetry View using Plotly.js (Section 12)
- * Displays only variables genuinely present in the selected dataset.
+ * Machine Monitoring & Sensor Telemetry View
+ * Light-theme telemetry trend charts, baseline separation, and signal trust checks.
  */
 
-import { ApiClient } from "../api.js?v=20261206e";
+import { ApiClient } from "../api.js?v=20261207r6";
 import {
   bindEvidenceToggles,
   buildMultiSensorTraces,
+  CHART_COLORS,
   createEvidencePanel,
   createPlotlyLayout,
   escapeHtml,
   originBadge,
   statusBadge,
-} from "../components.js?v=20261206e";
-
-const COLORS = ["#22d3ee", "#8b5cf6", "#10b981", "#f59e0b", "#f43f5e", "#3b82f6"];
+} from "../components.js?v=20261207r6";
 
 export async function renderMonitoringView(container, state) {
   const pos = state.recordPos ?? 0;
@@ -57,8 +56,8 @@ export async function renderMonitoringView(container, state) {
         </button>
         ${
           mode === "within_cycle"
-            ? `<label class="control-group">
-                 <span class="control-label">Cycle #</span>
+            ? `<label class="control-group" style="flex-direction:row;align-items:center;gap:6px;">
+                 <span class="control-label">Cycle</span>
                  <input type="number" id="mon-hyd-cycle" class="number-input" min="1" max="2205" value="${cycVal}" />
                </label>`
             : ""
@@ -72,8 +71,8 @@ export async function renderMonitoringView(container, state) {
       return `<option value="${i}" ${i === fid ? "selected" : ""}>${label}</option>`;
     }).join("");
     modeControls = `
-      <label class="control-group">
-        <span class="control-label">TEP Test Trajectory</span>
+      <label class="control-group" style="flex-direction:row;align-items:center;gap:6px;">
+        <span class="control-label">TEP Scenario</span>
         <select id="mon-tep-fault" class="select-input">${opts}</select>
       </label>
     `;
@@ -105,6 +104,7 @@ export async function renderMonitoringView(container, state) {
       const trustHtml = trInfo
         ? `<span class="badge ${trInfo.trust_label === "Trusted" ? "status-healthy" : trInfo.trust_label === "Degraded" ? "status-attention" : "status-critical"}" title="Missing: ${trInfo.missing_pct}% | Flatline: ${trInfo.flatline_pct}% | Outliers: ${trInfo.extreme_outlier_pct}%">${escapeHtml(trInfo.trust_label)} (${Math.round(Number(trInfo.trust_score) * 100)}%)</span>`
         : `<span class="badge badge-evidence">Verified</span>`;
+
       return `
         <tr>
           <td><strong>${escapeHtml(b.label)}</strong><br/><span class="mono" style="color:var(--text-muted);font-size:11px;">${escapeHtml(ch)}</span></td>
@@ -127,7 +127,7 @@ export async function renderMonitoringView(container, state) {
           <h2 class="card-title">Active Sample Condition</h2>
           ${statusBadge(health.status)}
         </div>
-        <div class="metric-hero mono">${escapeHtml(health.anomaly_index)}</div>
+        <div class="metric-hero mono">${escapeHtml(health.anomaly_index)} <span style="font-size:13px;font-weight:500;color:var(--text-secondary);">index</span></div>
         <p class="card-summary">Record <span class="mono">${escapeHtml(record.record_id)}</span> &middot; ${originBadge(summary.data_origin_type)}</p>
       </article>
 
@@ -136,7 +136,7 @@ export async function renderMonitoringView(container, state) {
           <h2 class="card-title">Baseline vs. Fault Separation</h2>
           <span class="badge badge-evidence">${escapeHtml(summary.monitored_channel_count)} Channels</span>
         </div>
-        <div class="metric-hero mono" style="font-size:21px;">
+        <div class="metric-hero mono" style="font-size:22px;">
           ${escapeHtml(sep.baseline_mean_anomaly_index)} &rarr; ${escapeHtml(sep.fault_mean_anomaly_index)}
         </div>
         <p class="card-summary">
@@ -147,6 +147,7 @@ export async function renderMonitoringView(container, state) {
       <article class="card">
         <div class="card-header">
           <h2 class="card-title">Healthy Baseline Reference</h2>
+          <span class="badge badge-real">${escapeHtml(summary.baseline_row_count || 0)} Normal Rows</span>
         </div>
         <p class="card-summary" style="color:var(--text-primary);margin-top:6px;">
           ${escapeHtml(summary.baseline_description)}
@@ -174,8 +175,11 @@ export async function renderMonitoringView(container, state) {
 
       <article class="card">
         <div class="card-header">
-          <h2 class="card-title">Dataset Operating Status Distribution</h2>
-          <span class="mono" style="font-size:12px;color:var(--text-muted);">${Number(summary.row_count || 0).toLocaleString()} records</span>
+          <div>
+            <h2 class="card-title">Dataset Operating Status Distribution</h2>
+            <p class="card-summary">${Number(summary.row_count || 0).toLocaleString()} evaluated observations</p>
+          </div>
+          <span class="badge badge-evidence">Fleet Breakdown</span>
         </div>
         <div id="mon-status-plot" class="plot-box"></div>
       </article>
@@ -183,7 +187,11 @@ export async function renderMonitoringView(container, state) {
 
     <section class="card">
       <div class="card-header">
-        <h2 class="card-title">Channel Baselines &amp; Current Readings (${escapeHtml(record.record_id)})</h2>
+        <div>
+          <h2 class="card-title">Sensor Baselines, Readings &amp; Signal Trust (${escapeHtml(record.record_id)})</h2>
+          <p class="card-summary">Signal trust scores reflect empirical missingness, stuck-flatline ratios, and outlier rates.</p>
+        </div>
+        <span class="badge badge-evidence">${Object.keys(baselines).length} Monitored</span>
       </div>
       <div class="data-table-wrap">
         <table class="data-table">
@@ -193,9 +201,9 @@ export async function renderMonitoringView(container, state) {
               <th>Category</th>
               <th>Current Value</th>
               <th>Baseline Median</th>
-              <th>Observed 5%-95%</th>
+              <th>Observed 5%–95%</th>
               <th>z-score</th>
-              <th>Status</th>
+              <th>Condition</th>
               <th>Signal Trust</th>
             </tr>
           </thead>
@@ -204,9 +212,9 @@ export async function renderMonitoringView(container, state) {
       </div>
     </section>
 
-    ${createEvidencePanel("Baseline & Anomaly Score Definition", [
+    ${createEvidencePanel("Baseline & Anomaly Score Methodology", [
       `Baseline: ${summary.baseline_description}.`,
-      "Anomaly index is the RMS deviation of the top 5 standardized sensors relative to the healthy median.",
+      "Anomaly index is the RMS deviation of the top 5 standardized sensors relative to the healthy baseline median.",
     ])}
   `;
 
@@ -216,7 +224,13 @@ export async function renderMonitoringView(container, state) {
     if (!window.Plotly) return;
     const plotEl = document.getElementById("mon-telemetry-plot");
     const entries = Object.entries(trends.series || {}).slice(0, 5);
-    const { traces, useNormalized } = buildMultiSensorTraces(trends.x, entries, baselines, scalePref, COLORS);
+    const { traces, useNormalized } = buildMultiSensorTraces(
+      trends.x,
+      entries,
+      baselines,
+      scalePref,
+      CHART_COLORS
+    );
     const activeScale = useNormalized ? "z" : "raw";
     container.querySelectorAll("[data-mon-scale]").forEach((b) => {
       b.classList.toggle("active", b.getAttribute("data-mon-scale") === activeScale);
@@ -229,17 +243,18 @@ export async function renderMonitoringView(container, state) {
         mode: "lines",
         name: "Anomaly Index",
         yaxis: "y2",
-        line: { width: 2, dash: "dot", color: "#f43f5e" },
+        line: { width: 2.1, dash: "dot", color: "#DC2626" },
       });
     }
     const legendRows = Math.ceil(traces.length / 2);
-    const topMargin = Math.max(66, 36 + legendRows * 22);
+    const topMargin = Math.max(68, 38 + legendRows * 22);
     const layout = createPlotlyLayout({
-      margin: { t: topMargin, r: 72, b: 48, l: 62 },
+      margin: { t: topMargin, r: 74, b: 48, l: 62 },
       xaxis: { title: trends.x_axis_name || "Index" },
       yaxis: { title: useNormalized ? "Deviation (z-score)" : "Sensor Value" },
       yaxis2: {
-        title: { text: "Anomaly Index", standoff: 14 },
+        title: { text: "Anomaly Index", standoff: 14, font: { color: "#DC2626", size: 12 } },
+        tickfont: { color: "#DC2626", size: 11 },
         overlaying: "y",
         side: "right",
         automargin: true,
@@ -257,7 +272,7 @@ export async function renderMonitoringView(container, state) {
           y1: 1,
           xref: "x",
           yref: "paper",
-          line: { color: "#f59e0b", width: 1.5, dash: "dash" },
+          line: { color: "#D97706", width: 1.6, dash: "dash" },
         },
       ];
     }
@@ -268,7 +283,7 @@ export async function renderMonitoringView(container, state) {
     renderTelemetryChart(state.monitoringScaleMode || "auto");
 
     const statusOrder = ["Healthy", "Attention Required", "High Risk", "Critical"];
-    const statusColors = ["#10b981", "#f59e0b", "#f97316", "#f43f5e"];
+    const statusColors = ["#15803D", "#D97706", "#EA580C", "#DC2626"];
     window.Plotly.newPlot(
       document.getElementById("mon-status-plot"),
       [
@@ -293,7 +308,6 @@ export async function renderMonitoringView(container, state) {
       renderTelemetryChart(state.monitoringScaleMode);
     });
   });
-
   container.querySelectorAll("[data-hyd-mode]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.hydraulicTrendMode = btn.getAttribute("data-hyd-mode");

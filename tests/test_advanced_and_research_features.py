@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import io
 import math
+import re
 import sys
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -113,6 +116,48 @@ class TestAdvancedAndResearchFeatures(unittest.TestCase):
         self.assertEqual(aud_md.status_code, 200)
         self.assertIn("# CausalTwin Audit Record", aud_md.text)
 
+        aud_pdf = self.core_client.get("/api/audit/uci_hydraulic_447/export?format=pdf&use_llm=false")
+        self.assertEqual(aud_pdf.status_code, 200)
+        self.assertEqual(aud_pdf.headers["content-type"], "application/pdf")
+        self.assertTrue(aud_pdf.content.startswith(b"%PDF-1.4"))
+        self.assertTrue(aud_pdf.content.rstrip().endswith(b"%%EOF"))
+        streams = re.findall(b"stream\n(.*?)\nendstream", aud_pdf.content, re.DOTALL)
+        decompressed = b"\n".join(zlib.decompress(s) for s in streams).decode("latin-1")
+        for expected in (
+            "1. Executive Synthesis",
+            "2. Machine Health",
+            "3. Failure Prediction",
+            "4. Temporal Causal Discovery",
+            "5. Dynamic Drift Monitoring",
+            "6. Scientific Decision Gates",
+            "uci_hydraulic_447",
+        ):
+            self.assertIn(expected, decompressed)
+
+        # Verify Ollama LLM structuring integration parses grounded JSON into PDF sections
+        with (
+            patch("causaltwin.api.audit_pdf.list_ollama_models", return_value={"available": True, "models": ["qwen2.5:7b"], "default_model": "qwen2.5:7b"}),
+            patch("causaltwin.api.audit_pdf.requests.post") as mock_post,
+        ):
+            mock_post.return_value.status_code = 200
+            mock_post.return_value.json.return_value = {
+                "message": {
+                    "content": (
+                        '{"executive_overview": "LLM structured summary for uci_hydraulic_447.", '
+                        '"telemetry_findings": "CE anomaly flagged.", '
+                        '"predictive_findings": "Random forest risk score reported.", '
+                        '"causal_findings": "Within-cycle PCMCI+ edges listed.", '
+                        '"stability_and_gates": "Intervention optimization remains gated."}'
+                    )
+                }
+            }
+            aud_llm_pdf = self.core_client.get("/api/audit/uci_hydraulic_447/export?format=pdf&use_llm=true")
+            self.assertEqual(aud_llm_pdf.status_code, 200)
+            llm_streams = re.findall(b"stream\n(.*?)\nendstream", aud_llm_pdf.content, re.DOTALL)
+            llm_text = b"\n".join(zlib.decompress(s) for s in llm_streams).decode("latin-1")
+            self.assertIn("Local Ollama LLM", llm_text)
+            self.assertIn("LLM structured summary for uci_hydraulic_447.", llm_text)
+
     def test_custom_csv_advanced_endpoints_end_to_end(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             app = create_app(project_root=Path(tmp))
@@ -144,6 +189,10 @@ class TestAdvancedAndResearchFeatures(unittest.TestCase):
             aud = client.get(f"/api/audit/{did}/export?format=markdown")
             self.assertEqual(aud.status_code, 200)
             self.assertIn(did, aud.text)
+
+            aud_pdf = client.get(f"/api/audit/{did}/export?format=pdf&use_llm=false")
+            self.assertEqual(aud_pdf.status_code, 200)
+            self.assertTrue(aud_pdf.content.startswith(b"%PDF-1.4"))
 
 
 if __name__ == "__main__":

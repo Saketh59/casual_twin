@@ -78,7 +78,22 @@ def fit_observational_scm(
         reg_raw = LinearRegression().fit(Xv, yv)
         y_pred = reg_raw.predict(Xv)
         r2 = float(r2_score(yv, y_pred)) if float(np.std(yv)) > 1e-9 else 0.0
-        resid_std = float(np.std(yv - y_pred, ddof=1)) if len(yv) > 1 else 0.0
+        resid = yv - y_pred
+        resid_std = float(np.std(resid, ddof=1)) if len(yv) > 1 else 0.0
+        y_std_raw = float(np.std(yv, ddof=1)) if len(yv) > 1 else 1.0
+        y_std_raw = 1.0 if y_std_raw < 1e-9 else y_std_raw
+        norm_resid_std = resid_std / y_std_raw
+        r2_clamped = max(0.0, min(1.0, r2))
+
+        sample_idx = np.linspace(0, len(yv) - 1, num=min(36, len(yv)), dtype=int)
+        residual_points = [
+            {
+                "actual": round(float(yv[i]), 4),
+                "predicted": round(float(y_pred[i]), 4),
+                "residual": round(float(resid[i]), 4),
+            }
+            for i in sample_idx
+        ]
 
         # Standardized OLS (unit-variance coefficients for cross-variable comparability)
         x_mean = Xv.mean(axis=0)
@@ -113,10 +128,14 @@ def fit_observational_scm(
                 "parent_count": len(terms),
                 "sample_count": int(valid_mask.sum()),
                 "r2": round(r2, 4),
+                "explained_variance_pct": round(r2_clamped * 100.0, 2),
+                "residual_variance_pct": round((1.0 - r2_clamped) * 100.0, 2),
                 "residual_std": round(resid_std, 4),
+                "normalized_residual_std": round(norm_resid_std, 4),
                 "intercept": round(intercept, 4),
                 "equation": equation_str,
                 "terms": terms,
+                "residual_points": residual_points,
             }
         )
 
@@ -125,10 +144,110 @@ def fit_observational_scm(
         "dataset_id": dataset_id,
         "context_label": context_label,
         "status": "completed" if equations else "unavailable",
+        "analysis_type": "Level 2 — Observational VAR Linear Regression (Non-Interventional)",
         "equation_count": len(equations),
         "equations": equations,
         "scientific_note": (
-            "Linear lagged structural equations are fit observationally over PCMCI+ candidate parents; "
-            "coefficients capture temporal association, not experimentally verified do-calculus effects."
+            "Level 2 observational VAR linear regression over PCMCI+ candidate parents; "
+            "R^2 and coefficients reflect historical temporal fit, not experimentally verified do-calculus effects."
+        ),
+    }
+
+
+def simulate_observational_scm_shock(
+    scm_payload: dict[str, Any],
+    *,
+    shock_channel: str,
+    shock_sigma: float = 1.5,
+    horizon_steps: int = 8,
+) -> dict[str, Any]:
+    """Propagate a standardized shock impulse through fitted Level 2 observational VAR equations."""
+    if scm_payload.get("status") != "completed" or not scm_payload.get("equations"):
+        raise ValueError("Observational SCM equations are unavailable for this dataset or regime.")
+    if not np.isfinite(shock_sigma) or abs(float(shock_sigma)) > 4.0:
+        raise ValueError("shock_sigma must be finite and within [-4.0, +4.0].")
+    horizon = int(horizon_steps)
+    if not 3 <= horizon <= 12:
+        raise ValueError("horizon_steps must be between 3 and 12.")
+
+    equations = scm_payload["equations"]
+    eq_by_target = {str(eq["target"]): eq for eq in equations}
+    all_nodes: list[str] = []
+    for eq in equations:
+        t = str(eq["target"])
+        if t not in all_nodes:
+            all_nodes.append(t)
+        for term in eq.get("terms", []):
+            p = str(term["parent"])
+            if p not in all_nodes:
+                all_nodes.append(p)
+
+    if shock_channel not in all_nodes:
+        raise ValueError(f"Channel '{shock_channel}' is not part of the fitted SCM graph ({', '.join(all_nodes)}).")
+
+    steps = list(range(horizon + 1))
+    trajectory: dict[str, list[float]] = {n: [0.0] * (horizon + 1) for n in all_nodes}
+    uncertainty: dict[str, list[float]] = {n: [0.0] * (horizon + 1) for n in all_nodes}
+    trajectory[shock_channel][0] = float(shock_sigma)
+
+    for t in range(1, horizon + 1):
+        for target, eq in eq_by_target.items():
+            delta_val = 0.0
+            noise_var = 0.0
+            has_active_parent = False
+            for term in eq.get("terms", []):
+                p = str(term["parent"])
+                tau = int(term.get("lag_steps", 1))
+                coef_std = float(term.get("standardized_coef", 0.0))
+                if t - tau >= 0:
+                    prev_p = trajectory[p][t - tau]
+                    if abs(prev_p) > 1e-9 or uncertainty[p][t - tau] > 1e-9:
+                        has_active_parent = True
+                    delta_val += coef_std * prev_p
+                    noise_var += (coef_std * uncertainty[p][t - tau]) ** 2
+            trajectory[target][t] = round(float(np.clip(delta_val, -12.0, 12.0)), 4)
+            if has_active_parent:
+                n_std = float(eq.get("normalized_residual_std") or max(0.1, 1.0 - max(0.0, float(eq.get("r2") or 0.0))))
+                uncertainty[target][t] = round(float(np.sqrt(noise_var + (n_std * 0.35) ** 2)), 4)
+
+    node_impacts: list[dict[str, Any]] = []
+    active_series: dict[str, list[float]] = {}
+    active_bands: dict[str, list[float]] = {}
+    for n in all_nodes:
+        vals = trajectory[n]
+        peak_idx = int(np.argmax(np.abs(vals)))
+        peak_val = float(vals[peak_idx])
+        if n == shock_channel or abs(peak_val) >= 0.005:
+            active_series[n] = vals
+            active_bands[n] = uncertainty[n]
+            eq = eq_by_target.get(n)
+            node_impacts.append(
+                {
+                    "channel": n,
+                    "role": "Impulse Origin" if n == shock_channel else "Downstream VAR Response",
+                    "peak_delta_sigma": round(peak_val, 4),
+                    "peak_step": peak_idx,
+                    "final_delta_sigma": round(float(vals[-1]), 4),
+                    "direction": "increases" if peak_val >= 0 else "decreases",
+                    "r2": eq["r2"] if eq else None,
+                    "normalized_residual_std": eq.get("normalized_residual_std") if eq else None,
+                }
+            )
+
+    node_impacts.sort(key=lambda x: (0 if x["channel"] == shock_channel else 1, -abs(x["peak_delta_sigma"])))
+    return {
+        "analysis_type": "Level 2 — Observational VAR Linear Shock Propagation (Not Proven Do-Intervention)",
+        "shock_channel": shock_channel,
+        "shock_sigma": round(float(shock_sigma), 3),
+        "horizon_steps": horizon,
+        "available_shock_channels": sorted({str(t["parent"]) for eq in equations for t in eq.get("terms", [])}) or all_nodes,
+        "steps": steps,
+        "series": active_series,
+        "residual_band_series": active_bands,
+        "node_impacts": node_impacts,
+        "requires_experimental_validation": True,
+        "scientific_note": (
+            "Applies fitted Level 2 observational VAR lagged regression weights to explore temporal co-movement; "
+            "this is NOT a validated physical intervention (Level 3) or replacement for empirical What-If bounds."
         ),
     }

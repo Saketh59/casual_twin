@@ -10,10 +10,12 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Any
 
 import requests
+
+from .grounding import select_ollama_candidates, verify_narrative_grounding
 
 
 DEFAULT_OLLAMA_URL = os.environ.get("CAUSALTWIN_OLLAMA_URL", "http://127.0.0.1:11434")
@@ -43,7 +45,8 @@ Strict Scientific Rules:
    - Temporal causal links (lagged partial correlations) are observational candidates that require physical validation, NOT proven interventions.
    - Do not recommend repair actions, costs, or timing windows when controlled maintenance records are unavailable.
 5. Respect data origin ('real_physical_sensor_telemetry', 'process_simulation_benchmark', or 'synthetic_benchmark').
-6. Keep answers crisp and scannable (short paragraphs or bullet points with exact values and physical units)."""
+6. Keep answers crisp and scannable (short paragraphs or bullet points with exact values and physical units).
+7. ONLY state digits/numbers directly present in the brief or exact x100 percentage conversions (never invent prose numbers like 'top 3' or invented thresholds—say 'top several'). Every number and sensor code in your answer is verified automatically."""
 
 
 @dataclass(frozen=True)
@@ -72,6 +75,7 @@ class AssistantResponse:
     analysis_links: list[dict[str, Any]]
     limitations: list[str]
     suggested_questions: list[str]
+    grounding_check: dict[str, Any] = field(default_factory=dict)
 
 
 def list_ollama_models(ollama_url: str = DEFAULT_OLLAMA_URL) -> dict[str, Any]:
@@ -533,13 +537,12 @@ class IndustrialAssistant:
         self.ollama_url = ollama_url.rstrip("/")
         self.default_model = default_model
 
-    def _call_ollama(
+    def _build_messages(
         self,
         question: str,
         evidence_packet: dict[str, Any],
-        model_name: str,
         history: list[dict[str, str]] | None = None,
-    ) -> str | None:
+    ) -> list[dict[str, str]]:
         brief = _format_evidence_brief(evidence_packet)
         messages: list[dict[str, str]] = [
             {"role": "system", "content": SYSTEM_PROMPT},
@@ -555,7 +558,16 @@ class IndustrialAssistant:
                 if role in {"user", "assistant"} and content:
                     messages.append({"role": role, "content": content[:1000]})
         messages.append({"role": "user", "content": question})
+        return messages
 
+    def _call_ollama(
+        self,
+        question: str,
+        evidence_packet: dict[str, Any],
+        model_name: str,
+        history: list[dict[str, str]] | None = None,
+    ) -> str | None:
+        messages = self._build_messages(question, evidence_packet, history=history)
         try:
             resp = requests.post(
                 f"{self.ollama_url}/api/chat",
@@ -565,7 +577,7 @@ class IndustrialAssistant:
                     "stream": False,
                     "options": {
                         "temperature": 0.15,
-                        "num_predict": 320,
+                        "num_predict": 460,
                     },
                 },
                 timeout=120,
@@ -576,6 +588,147 @@ class IndustrialAssistant:
             return content or None
         except requests.RequestException:
             return None
+
+    def stream_answer(
+        self,
+        question: str,
+        context: dict[str, Any],
+        *,
+        model_name: str | None = None,
+        history: list[dict[str, str]] | None = None,
+        use_ollama: bool = True,
+    ):
+        """Yield structured meta/token/final stream events while preserving numeric grounding guards."""
+        intent = _classify_intent(question)
+        evidence_packet = _build_verified_evidence_packet(context)
+        refs, graph_links, analysis_links, limitations = _collect_references_and_links(
+            intent=intent, question=question, context=context
+        )
+
+        yield {
+            "type": "meta",
+            "dataset_id": context["dataset_id"],
+            "data_origin_type": context["data_origin_type"],
+            "question": question,
+            "intent": intent,
+            "evidence_references": [asdict(r) for r in refs],
+            "graph_links": graph_links,
+            "analysis_links": analysis_links,
+            "limitations": limitations,
+            "suggested_questions": list(SUGGESTED_QUESTIONS),
+        }
+
+        answer_text: str | None = None
+        backend_used = "deterministic_fallback"
+        used_model = "deterministic"
+        grounding_res: dict[str, Any] = {}
+        rejected_claims: list[str] = []
+        guard_triggered = False
+
+        if use_ollama:
+            status = list_ollama_models(self.ollama_url)
+            candidates = select_ollama_candidates(
+                status,
+                requested_model=model_name,
+                default_model=self.default_model,
+                prefer_fast_for_json=False,
+            )
+            messages = self._build_messages(question, evidence_packet, history=history)
+            for chosen_model in candidates[:3]:
+                chunks: list[str] = []
+                stream_ok = False
+                try:
+                    with requests.post(
+                        f"{self.ollama_url}/api/chat",
+                        json={
+                            "model": chosen_model,
+                            "messages": messages,
+                            "stream": True,
+                            "options": {"temperature": 0.15, "num_predict": 460},
+                        },
+                        stream=True,
+                        timeout=(3.0, 28.0),
+                    ) as resp:
+                        if resp.status_code != 200:
+                            continue
+                        for line in resp.iter_lines(decode_unicode=True):
+                            if not line:
+                                continue
+                            try:
+                                evt = json.loads(line)
+                            except json.JSONDecodeError:
+                                continue
+                            delta = (evt.get("message") or {}).get("content") or ""
+                            if delta:
+                                chunks.append(delta)
+                                yield {"type": "token", "delta": delta, "model": chosen_model}
+                            if evt.get("done"):
+                                stream_ok = True
+                                break
+                        if not stream_ok and chunks:
+                            stream_ok = True
+                except requests.RequestException:
+                    # Retry next model if timeout occurred before streaming meaningful output
+                    continue
+
+                raw_full = "".join(chunks).strip()
+                if not stream_ok or not raw_full:
+                    continue
+                chk = verify_narrative_grounding(raw_full, evidence_packet)
+                if chk["ungrounded_count"] > 0 or chk["unverified_sensor_count"] > 0:
+                    guard_triggered = True
+                    rejected_claims.extend(
+                        [u["token"] for u in chk.get("ungrounded_numbers", [])]
+                        + list(chk.get("unverified_sensors", []))
+                    )
+                    continue
+                answer_text = raw_full
+                backend_used = f"ollama:{chosen_model}"
+                used_model = chosen_model
+                grounding_res = chk
+                break
+
+        replace_answer = False
+        if not answer_text:
+            answer_text = _deterministic_fallback_answer(
+                question=question,
+                intent=intent,
+                evidence=evidence_packet,
+            )
+            grounding_res = verify_narrative_grounding(answer_text, evidence_packet)
+            if guard_triggered:
+                replace_answer = True
+            else:
+                # Stream verified fallback concisely in word chunks so live streaming UX stays uniform
+                words = answer_text.split(" ")
+                step_size = max(3, len(words) // 10)
+                for i in range(0, len(words), step_size):
+                    part = " ".join(words[i : i + step_size])
+                    if i + step_size < len(words):
+                        part += " "
+                    yield {"type": "token", "delta": part, "model": "deterministic"}
+
+        grounding_res["grounding_guard_triggered"] = guard_triggered
+        if rejected_claims:
+            grounding_res["rejected_claims"] = rejected_claims[:12]
+
+        yield {
+            "type": "final",
+            "replace_answer": replace_answer,
+            "dataset_id": context["dataset_id"],
+            "data_origin_type": context["data_origin_type"],
+            "question": question,
+            "intent": intent,
+            "backend_used": backend_used,
+            "model_name": used_model,
+            "answer": answer_text,
+            "evidence_references": [asdict(r) for r in refs],
+            "graph_links": graph_links,
+            "analysis_links": analysis_links,
+            "limitations": limitations,
+            "suggested_questions": list(SUGGESTED_QUESTIONS),
+            "grounding_check": grounding_res,
+        }
 
     def answer(
         self,
@@ -596,24 +749,40 @@ class IndustrialAssistant:
         answer_text: str | None = None
         backend_used = "deterministic_fallback"
         used_model = "deterministic"
+        grounding_res: dict[str, Any] = {}
+        rejected_claims: list[str] = []
+        guard_triggered = False
 
         if use_ollama:
             status = list_ollama_models(self.ollama_url)
-            if status["available"]:
-                chosen_model = (
-                    model_name
-                    if model_name and model_name in status["models"]
-                    else (status["default_model"] or self.default_model)
-                )
-                answer_text = self._call_ollama(
+            candidates = select_ollama_candidates(
+                status,
+                requested_model=model_name,
+                default_model=self.default_model,
+                prefer_fast_for_json=False,
+            )
+            for idx, chosen_model in enumerate(candidates[:3]):
+                candidate_answer = self._call_ollama(
                     question=question,
                     evidence_packet=evidence_packet,
                     model_name=chosen_model,
                     history=history,
                 )
-                if answer_text:
-                    backend_used = f"ollama:{chosen_model}"
-                    used_model = chosen_model
+                if not candidate_answer:
+                    continue
+                chk = verify_narrative_grounding(candidate_answer, evidence_packet)
+                if chk["ungrounded_count"] > 0 or chk["unverified_sensor_count"] > 0:
+                    guard_triggered = True
+                    rejected_claims.extend(
+                        [u["token"] for u in chk.get("ungrounded_numbers", [])]
+                        + list(chk.get("unverified_sensors", []))
+                    )
+                    continue
+                answer_text = candidate_answer
+                backend_used = f"ollama:{chosen_model}"
+                used_model = chosen_model
+                grounding_res = chk
+                break
 
         if not answer_text:
             answer_text = _deterministic_fallback_answer(
@@ -621,6 +790,11 @@ class IndustrialAssistant:
                 intent=intent,
                 evidence=evidence_packet,
             )
+            grounding_res = verify_narrative_grounding(answer_text, evidence_packet)
+
+        grounding_res["grounding_guard_triggered"] = guard_triggered
+        if rejected_claims:
+            grounding_res["rejected_claims"] = rejected_claims[:12]
 
         return AssistantResponse(
             dataset_id=context["dataset_id"],
@@ -635,4 +809,5 @@ class IndustrialAssistant:
             analysis_links=analysis_links,
             limitations=limitations,
             suggested_questions=list(SUGGESTED_QUESTIONS),
+            grounding_check=grounding_res,
         )

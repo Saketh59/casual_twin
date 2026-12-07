@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -21,6 +22,16 @@ class WhatIfRequest(BaseModel):
     record_pos: int = Field(ge=0)
     proposed_values: dict[str, float]
     task_name: str | None = None
+
+
+class ScmShockRequest(BaseModel):
+    """Payload for Level 2 observational VAR shock propagation."""
+
+    shock_channel: str = Field(min_length=1, max_length=120)
+    shock_sigma: float = Field(default=1.5, ge=-4.0, le=4.0)
+    horizon_steps: int = Field(default=8, ge=3, le=12)
+    regime: str | None = None
+    fault_id: int | None = Field(default=None, ge=0, le=21)
 
 
 class FaultInjectionRequest(BaseModel):
@@ -70,6 +81,12 @@ def create_app(project_root: Path | None = None) -> FastAPI:
         allow_origins=["*"],
         allow_methods=["*"],
         allow_headers=["*"],
+        expose_headers=[
+            "X-Audit-Synthesis-Mode",
+            "X-Audit-Grounding-Status",
+            "X-Audit-Grounding-Verified-Count",
+            "X-Audit-Fallback-Reason",
+        ],
     )
 
     @api.middleware("http")
@@ -106,6 +123,28 @@ def create_app(project_root: Path | None = None) -> FastAPI:
     @api.get("/api/datasets")
     def list_datasets() -> dict[str, Any]:
         return {"datasets": service.list_datasets_payload()}
+
+    @api.get("/api/datasets/sample-csv")
+    def download_sample_csv() -> PlainTextResponse:
+        import math
+        import random
+
+        rng = random.Random(42)
+        lines = ["timestamp_s,cooling_flow_lpm,bearing_temp_c,vibration_mm_s,discharge_pressure_bar,fault_flag"]
+        flow_prev = 15.0
+        for i in range(90):
+            deg = 1 if i >= 55 else 0
+            flow = 15.0 - (4.2 if deg else 0.0) + rng.gauss(0.0, 0.22)
+            temp = 41.0 + 1.6 * (15.0 - flow_prev) + (9.5 if deg else 0.0) + 0.04 * i + rng.gauss(0.0, 0.35)
+            vib = 0.42 + 0.045 * max(0.0, temp - 41.0) + rng.gauss(0.0, 0.03)
+            press = 165.0 - 1.3 * max(0.0, temp - 41.0) + math.sin(i * 0.25) * 0.8 + rng.gauss(0.0, 0.6)
+            flow_prev = flow
+            lines.append(f"{i * 2},{flow:.4f},{temp:.4f},{vib:.4f},{press:.4f},{deg}")
+        return PlainTextResponse(
+            content="\n".join(lines) + "\n",
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="sample_pump_telemetry.csv"'},
+        )
 
     @api.post("/api/datasets/upload")
     def upload_csv_dataset(req: CsvUploadRequest) -> dict[str, Any]:
@@ -145,6 +184,19 @@ def create_app(project_root: Path | None = None) -> FastAPI:
     def get_monitoring_summary(dataset_id: str) -> dict[str, Any]:
         try:
             return service.get_monitoring_summary(dataset_id)
+        except Exception as exc:
+            raise _handle_lookup_errors(exc) from exc
+
+    @api.get("/api/monitoring/{dataset_id}/queue")
+    def get_monitoring_queue(
+        dataset_id: str,
+        task_name: str | None = Query(default=None),
+        limit: int = Query(default=12, ge=1, le=14),
+    ) -> dict[str, Any]:
+        try:
+            return service.get_flagged_samples_queue(
+                dataset_id, task_name=task_name, limit=limit
+            )
         except Exception as exc:
             raise _handle_lookup_errors(exc) from exc
 
@@ -197,6 +249,19 @@ def create_app(project_root: Path | None = None) -> FastAPI:
         except Exception as exc:
             raise _handle_lookup_errors(exc) from exc
 
+    @api.get("/api/analysis/{dataset_id}/shap-vs-causal")
+    def get_shap_vs_causal(
+        dataset_id: str,
+        task_name: str | None = Query(default=None),
+        record_pos: int | None = Query(default=None, ge=0),
+    ) -> dict[str, Any]:
+        try:
+            return service.get_shap_vs_causal_comparison(
+                dataset_id, task_name=task_name, record_pos=record_pos
+            )
+        except Exception as exc:
+            raise _handle_lookup_errors(exc) from exc
+
     @api.get("/api/diagnosis/{dataset_id}")
     def get_diagnosis(dataset_id: str) -> dict[str, Any]:
         try:
@@ -219,6 +284,20 @@ def create_app(project_root: Path | None = None) -> FastAPI:
     ) -> dict[str, Any]:
         try:
             return service.get_causal_graph(dataset_id, regime=regime, fault_id=fault_id)
+        except Exception as exc:
+            raise _handle_lookup_errors(exc) from exc
+
+    @api.post("/api/causal/{dataset_id}/scm-shock")
+    def run_scm_shock(dataset_id: str, req: ScmShockRequest) -> dict[str, Any]:
+        try:
+            return service.run_scm_shock_propagation(
+                dataset_id,
+                shock_channel=req.shock_channel,
+                shock_sigma=req.shock_sigma,
+                horizon_steps=req.horizon_steps,
+                regime=req.regime,
+                fault_id=req.fault_id,
+            )
         except Exception as exc:
             raise _handle_lookup_errors(exc) from exc
 
@@ -286,23 +365,54 @@ def create_app(project_root: Path | None = None) -> FastAPI:
     @api.get("/api/audit/{dataset_id}/export")
     def export_audit(
         dataset_id: str,
-        format: str = Query(default="json"),
+        format: str = Query(default="pdf"),
         task_name: str | None = Query(default=None),
         record_pos: int | None = Query(default=None, ge=0),
+        use_llm: bool = Query(default=True),
+        model_name: str | None = Query(default=None),
     ) -> Any:
         try:
-            out = service.export_audit_record(
-                dataset_id, fmt=format, task_name=task_name, record_pos=record_pos
+            out, meta = service.export_audit_record_with_meta(
+                dataset_id,
+                fmt=format,
+                task_name=task_name,
+                record_pos=record_pos,
+                use_llm=use_llm,
+                model_name=model_name,
             )
-            if format.lower() in ("md", "markdown"):
+            audit_headers = {
+                "X-Audit-Synthesis-Mode": meta["synthesis_mode"],
+                "X-Audit-Grounding-Status": meta["grounding_status"],
+                "X-Audit-Grounding-Verified-Count": str(meta["grounding_verified_count"]),
+            }
+            if meta.get("fallback_reason"):
+                audit_headers["X-Audit-Fallback-Reason"] = meta["fallback_reason"]
+
+            fmt_low = format.lower()
+            if fmt_low == "pdf":
+                return Response(
+                    content=bytes(out) if not isinstance(out, bytes) else out,
+                    media_type="application/pdf",
+                    headers={
+                        "Content-Disposition": f'attachment; filename="{dataset_id}_audit_record.pdf"',
+                        **audit_headers,
+                    },
+                )
+            if fmt_low in ("md", "markdown"):
                 return PlainTextResponse(
                     content=str(out),
                     media_type="text/markdown; charset=utf-8",
-                    headers={"Content-Disposition": f'attachment; filename="{dataset_id}_audit_record.md"'},
+                    headers={
+                        "Content-Disposition": f'attachment; filename="{dataset_id}_audit_record.md"',
+                        **audit_headers,
+                    },
                 )
             return JSONResponse(
                 content=out,
-                headers={"Content-Disposition": f'attachment; filename="{dataset_id}_audit_record.json"'},
+                headers={
+                    "Content-Disposition": f'attachment; filename="{dataset_id}_audit_record.json"',
+                    **audit_headers,
+                },
             )
         except Exception as exc:
             raise _handle_lookup_errors(exc) from exc
@@ -325,6 +435,30 @@ def create_app(project_root: Path | None = None) -> FastAPI:
             )
         except Exception as exc:
             raise _handle_lookup_errors(exc) from exc
+
+    @api.post("/api/assistant/ask/stream")
+    def ask_assistant_stream(req: AssistantRequest) -> StreamingResponse:
+        try:
+            gen = service.stream_assistant(
+                dataset_id=req.dataset_id,
+                question=req.question,
+                task_name=req.task_name,
+                record_pos=req.record_pos,
+                model_name=req.model_name,
+                history=req.history,
+                use_ollama=req.use_ollama,
+            )
+            # Prime first meta chunk eagerly so dataset/bounds errors surface cleanly as HTTP 4xx
+            first_evt = next(gen)
+        except Exception as exc:
+            raise _handle_lookup_errors(exc) from exc
+
+        def _ndjson_iter():
+            yield json.dumps(first_evt) + "\n"
+            for evt in gen:
+                yield json.dumps(evt) + "\n"
+
+        return StreamingResponse(_ndjson_iter(), media_type="application/x-ndjson")
 
     frontend_dir = service.project_root / "frontend"
     if frontend_dir.exists():

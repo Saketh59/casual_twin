@@ -1,11 +1,9 @@
 /**
- * Interactive What-If Sensitivity Explorer View (Section 13)
- * Only exposes variables genuinely present in the dataset/model, clamps
- * adjustments to empirical bounds, warns on extrapolation, and separates
- * Level 1 model sensitivity from Level 3/4 causal intervention effects.
+ * Interactive What-If Sensitivity Simulator View
+ * Bounded empirical controls, calibrated OOD reliability gating, and clear baseline vs. adjusted comparison.
  */
 
-import { ApiClient } from "../api.js?v=20261206e";
+import { ApiClient } from "../api.js?v=20261207r6";
 import {
   bindEvidenceToggles,
   createEvidencePanel,
@@ -14,7 +12,7 @@ import {
   humanizeLabel,
   originBadge,
   showToast,
-} from "../components.js?v=20261206e";
+} from "../components.js?v=20261207r6";
 
 export async function renderWhatIfView(container, state) {
   const pos = state.recordPos ?? 0;
@@ -54,20 +52,32 @@ export async function renderWhatIfView(container, state) {
         <div class="slider-row">
           <div class="slider-top">
             <span><strong>${escapeHtml(c.label)}</strong> <span class="mono" style="color:var(--text-muted);font-size:11px;">(${escapeHtml(c.feature)})</span></span>
-            <span class="mono" id="whatif-val-${escapeHtml(c.feature)}" style="color:var(--accent-cyan);font-weight:600;">
+            <span class="mono badge badge-evidence" id="whatif-val-${escapeHtml(c.feature)}" style="font-size:12px;">
               ${val.toFixed(2)} ${escapeHtml(c.unit || "")}
             </span>
           </div>
-          <input
-            type="range"
-            class="range-input"
-            data-feature="${escapeHtml(c.feature)}"
-            min="${c.min_value}"
-            max="${c.max_value}"
-            step="any"
-            value="${val}"
-            aria-label="${escapeHtml(c.label)}"
-          />
+          <div class="slider-control-row">
+            <input
+              type="range"
+              class="range-input"
+              data-feature="${escapeHtml(c.feature)}"
+              min="${c.min_value}"
+              max="${c.max_value}"
+              step="any"
+              value="${val}"
+              aria-label="${escapeHtml(c.label)}"
+            />
+            <input
+              type="number"
+              class="whatif-num-input mono"
+              data-num-feature="${escapeHtml(c.feature)}"
+              min="${c.min_value}"
+              max="${c.max_value}"
+              step="any"
+              value="${val.toFixed(4)}"
+              aria-label="${escapeHtml(c.label)} numeric value"
+            />
+          </div>
           <div class="slider-bounds mono">
             <span>Min: ${c.min_value}</span>
             <span>Actual: ${val.toFixed(2)}</span>
@@ -78,16 +88,32 @@ export async function renderWhatIfView(container, state) {
     })
     .join("");
 
+  const presets = ctrlResp.presets || {};
+  const presetOrder = ["nominal_healthy", "boundary_stress", "ood_safety_gate"].filter((k) => presets[k]);
+  const presetBarHtml = presetOrder.length
+    ? `
+      <div class="preset-bar" id="whatif-preset-bar">
+        <span class="control-label" style="margin-right:4px;">Scenario Presets:</span>
+        ${presetOrder
+          .map((pk) => {
+            const pr = presets[pk];
+            return `<button type="button" class="pill-btn whatif-preset-btn" data-preset-id="${escapeHtml(pk)}" title="${escapeHtml(pr.description || "")}">${escapeHtml(pr.label)}</button>`;
+          })
+          .join("")}
+      </div>
+    `
+    : "";
+
   container.innerHTML = `
     <section class="card">
       <div class="toolbar-row">
         <div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-            <span class="badge badge-evidence">Model Sensitivity (Non-Causal)</span>
+            <span class="badge badge-evidence">Model Sensitivity Analysis (Non-Causal)</span>
             ${originBadge(ctrlResp.data_origin_type)}
           </div>
           <p class="card-summary" style="color:var(--text-primary);">
-            Adjust operating inputs for <strong>${escapeHtml(humanizeLabel(ctrlResp.task_name))}</strong> around sample <span class="mono">${escapeHtml(overview.record_id)}</span>.
+            Adjust operating inputs for <strong>${escapeHtml(humanizeLabel(ctrlResp.task_name))}</strong> around sample <span class="mono" style="font-weight:600;">${escapeHtml(overview.record_id)}</span>.
           </p>
         </div>
         <div class="toolbar-group">
@@ -95,13 +121,14 @@ export async function renderWhatIfView(container, state) {
           <button type="button" class="btn-primary" id="whatif-run-btn">Evaluate Model Sensitivity</button>
         </div>
       </div>
+      ${presetBarHtml}
     </section>
 
     <section class="two-col-grid">
       <article class="card">
         <div class="card-header">
           <h2 class="card-title">Empirical Operating Controls</h2>
-          <span class="mono" style="font-size:12px;color:var(--text-muted);">${controls.length} variables</span>
+          <span class="mono" style="font-size:12px;color:var(--text-secondary);">${controls.length} variables</span>
         </div>
         <div class="slider-list">${slidersHtml}</div>
       </article>
@@ -112,34 +139,64 @@ export async function renderWhatIfView(container, state) {
           <span class="badge badge-evidence">Ready</span>
         </div>
         <p class="card-summary" style="margin-top:8px;">
-          Move any slider to test a hypothetical change, then click
-          <strong>Evaluate Model Sensitivity</strong> to inspect how the trained model responds.
+          Move any slider to test a hypothetical input change, then click
+          <strong>Evaluate Model Sensitivity</strong> to inspect how the trained model responds and whether the state remains inside training density.
         </p>
       </article>
     </section>
   `;
 
+  function syncFeatureControl(feat, nextVal, { markTouched = true, updateNumberInput = true } = {}) {
+    const c = controlByFeature[feat];
+    if (!c || !Number.isFinite(nextVal)) return;
+    const clamped = Math.min(c.max_value, Math.max(c.min_value, Number(nextVal)));
+    proposedValues[feat] = clamped;
+    if (markTouched) {
+      if (Math.abs(clamped - baselineValues[feat]) > 1e-6) {
+        touchedFeatures.add(feat);
+      } else {
+        touchedFeatures.delete(feat);
+      }
+    }
+    const slider = container.querySelector(`input[data-feature="${CSS.escape(feat)}"]`);
+    const numBox = container.querySelector(`input[data-num-feature="${CSS.escape(feat)}"]`);
+    const readout = document.getElementById(`whatif-val-${feat}`);
+    if (slider) slider.value = String(clamped);
+    if (numBox && updateNumberInput) numBox.value = String(Number(clamped.toFixed(4)));
+    if (readout) readout.textContent = `${clamped.toFixed(2)} ${c.unit || ""}`;
+  }
+
   controls.forEach((c) => {
     const slider = container.querySelector(`input[data-feature="${CSS.escape(c.feature)}"]`);
-    const readout = document.getElementById(`whatif-val-${c.feature}`);
+    const numBox = container.querySelector(`input[data-num-feature="${CSS.escape(c.feature)}"]`);
     slider?.addEventListener("input", (e) => {
-      const val = Number(e.target.value);
-      proposedValues[c.feature] = val;
-      touchedFeatures.add(c.feature);
-      if (readout) readout.textContent = `${val.toFixed(2)} ${c.unit || ""}`;
+      container.querySelectorAll(".whatif-preset-btn").forEach((b) => b.classList.remove("active"));
+      syncFeatureControl(c.feature, Number(e.target.value), { markTouched: true, updateNumberInput: true });
+    });
+    numBox?.addEventListener("input", (e) => {
+      const parsed = Number(e.target.value);
+      if (e.target.value !== "" && Number.isFinite(parsed)) {
+        container.querySelectorAll(".whatif-preset-btn").forEach((b) => b.classList.remove("active"));
+        syncFeatureControl(c.feature, parsed, { markTouched: true, updateNumberInput: false });
+      }
+    });
+    numBox?.addEventListener("change", (e) => {
+      const parsed = Number(e.target.value);
+      const safeVal = Number.isFinite(parsed) ? parsed : baselineValues[c.feature];
+      syncFeatureControl(c.feature, safeVal, { markTouched: true, updateNumberInput: true });
     });
   });
 
-  document.getElementById("whatif-reset-btn")?.addEventListener("click", () => {
+  function resetAllControlsToActual() {
     touchedFeatures.clear();
+    container.querySelectorAll(".whatif-preset-btn").forEach((b) => b.classList.remove("active"));
     controls.forEach((c) => {
-      const orig = baselineValues[c.feature];
-      proposedValues[c.feature] = orig;
-      const slider = container.querySelector(`input[data-feature="${CSS.escape(c.feature)}"]`);
-      const readout = document.getElementById(`whatif-val-${c.feature}`);
-      if (slider) slider.value = String(orig);
-      if (readout) readout.textContent = `${orig.toFixed(2)} ${c.unit || ""}`;
+      syncFeatureControl(c.feature, baselineValues[c.feature], { markTouched: false, updateNumberInput: true });
     });
+  }
+
+  document.getElementById("whatif-reset-btn")?.addEventListener("click", () => {
+    resetAllControlsToActual();
     const resultsPanel = document.getElementById("whatif-results-panel");
     if (resultsPanel) {
       resultsPanel.innerHTML = `
@@ -153,6 +210,22 @@ export async function renderWhatIfView(container, state) {
         </p>
       `;
     }
+  });
+
+  container.querySelectorAll(".whatif-preset-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const pid = btn.getAttribute("data-preset-id");
+      const preset = presets[pid];
+      if (!preset) return;
+      resetAllControlsToActual();
+      btn.classList.add("active");
+      Object.entries(preset.proposed_values || {}).forEach(([feat, val]) => {
+        if (controlByFeature[feat]) {
+          syncFeatureControl(feat, Number(val), { markTouched: true, updateNumberInput: true });
+        }
+      });
+      document.getElementById("whatif-run-btn")?.click();
+    });
   });
 
   document.getElementById("whatif-run-btn")?.addEventListener("click", async () => {
@@ -177,7 +250,9 @@ export async function renderWhatIfView(container, state) {
       const basePct = (res.baseline_probability * 100).toFixed(1);
       const adjPct = (res.adjusted_probability * 100).toFixed(1);
       const deltaPct = (res.delta_probability * 100).toFixed(1);
-      const reliability = res.prediction_reliability || (res.extrapolation_warning ? "unreliable_out_of_distribution" : "in_domain");
+      const reliability =
+        res.prediction_reliability ||
+        (res.extrapolation_warning ? "unreliable_out_of_distribution" : "in_domain");
       const isUnreliable = reliability === "unreliable_out_of_distribution";
       const isCaution = reliability === "caution_partial_shift";
       const isInDomainFixedCorr = isCaution && !res.extrapolation_warning;
@@ -200,20 +275,32 @@ export async function renderWhatIfView(container, state) {
         : `<span class="badge status-healthy">In-Domain Support</span>`;
 
       const adjColor = isUnreliable
-        ? "#f59e0b"
+        ? "var(--status-attention)"
         : isBoundaryCaution
-        ? (res.delta_probability <= 0 ? "#f59e0b" : "var(--status-critical)")
+        ? res.delta_probability <= 0
+          ? "var(--status-attention)"
+          : "var(--status-critical)"
         : isInDomainFixedCorr
-        ? (res.delta_probability <= 0 ? "var(--accent-cyan)" : "var(--status-critical)")
-        : (res.delta_probability <= 0 ? "var(--status-healthy)" : "var(--status-critical)");
+        ? res.delta_probability <= 0
+          ? "var(--accent)"
+          : "var(--status-critical)"
+        : res.delta_probability <= 0
+        ? "var(--status-healthy)"
+        : "var(--status-critical)";
 
       const barColor = isUnreliable
-        ? "#f59e0b"
+        ? "#D97706"
         : isBoundaryCaution
-        ? (res.delta_probability <= 0 ? "#f59e0b" : "#f43f5e")
+        ? res.delta_probability <= 0
+          ? "#D97706"
+          : "#DC2626"
         : isInDomainFixedCorr
-        ? (res.delta_probability <= 0 ? "#22d3ee" : "#f43f5e")
-        : (res.delta_probability <= 0 ? "#10b981" : "#f43f5e");
+        ? res.delta_probability <= 0
+          ? "#315CFF"
+          : "#DC2626"
+        : res.delta_probability <= 0
+        ? "#15803D"
+        : "#DC2626";
 
       const adjTag = isUnreliable
         ? " [Unreliable]"
@@ -251,7 +338,7 @@ export async function renderWhatIfView(container, state) {
         .join("");
 
       const statusBannerHtml = isUnreliable
-        ? `<div class="warning-banner" style="margin-top:12px;">
+        ? `<div class="danger-banner" style="margin-top:12px;">
              <strong>Unreliable Prediction Gated:</strong> ${escapeHtml(res.uncertainty_note)}
            </div>`
         : isBoundaryCaution
@@ -293,15 +380,15 @@ export async function renderWhatIfView(container, state) {
         ${statusBannerHtml}
         ${physBannerHtml}
 
-        <div id="whatif-compare-plot" class="plot-box" style="min-height:220px;margin-top:10px;"></div>
+        <div id="whatif-compare-plot" class="plot-box" style="height:240px;min-height:220px;margin-top:10px;"></div>
 
-        ${adjRows ? `<div class="sensor-list">${adjRows}</div>` : `<p class="card-summary">No variable modified from baseline.</p>`}
+        ${adjRows ? `<div class="sensor-list">${adjRows}</div>` : `<p class="card-summary" style="margin-top:8px;">No variable modified from baseline.</p>`}
 
         <div style="margin-top:12px;">
-          ${createEvidencePanel("Important Scope & Limitations", [
-            "Shows how the predictive model responds to hypothetical input adjustments — never proves causal effect or actual machine safety.",
+          ${createEvidencePanel("Scope & Scientific Limitations", [
+            "Shows how the trained model responds to hypothetical input adjustments — never proves causal effect or real-world machine safety.",
             "Changing a subset of inputs holds unrelated physical channels constant unless adjusted together.",
-            "Cycle-average controls automatically shift their within-cycle min/max envelope coherently to avoid contradictory inputs.",
+            "Cycle-average controls automatically shift their within-cycle min/max envelope coherently.",
           ])}
         </div>
       `;
@@ -315,12 +402,12 @@ export async function renderWhatIfView(container, state) {
               x: ["Observed Baseline", isUnreliable ? "Extrapolated (Unreliable)" : "Hypothetical Adjustment"],
               y: [res.baseline_probability * 100, res.adjusted_probability * 100],
               type: "bar",
-              marker: { color: ["#3b82f6", barColor] },
+              marker: { color: ["#64717D", barColor] },
             },
           ],
           createPlotlyLayout({
-            margin: { t: 18, r: 16, b: 36, l: 48 },
-            yaxis: { title: "Predicted Risk (%)", range: [0, 105] },
+            margin: { t: 18, r: 16, b: 38, l: 50 },
+            yaxis: { title: "Predicted Score (%)", range: [0, 105] },
           }),
           { responsive: true, displayModeBar: false }
         );
