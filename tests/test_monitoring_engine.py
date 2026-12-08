@@ -1,4 +1,4 @@
-"""Verification tests for Module 3: Exploratory Analysis & Monitoring Engine."""
+"""Verification tests for  Exploratory Analysis & Monitoring Engine."""
 
 from __future__ import annotations
 

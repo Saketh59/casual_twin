@@ -1,4 +1,4 @@
-"""Verification tests for Modules 8-11: What-If & Scientific Intervention Gating."""
+"""Verification tests for  What-If & Scientific Intervention Gating."""
 
 from __future__ import annotations
 

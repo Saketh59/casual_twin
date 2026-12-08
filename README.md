@@ -128,7 +128,6 @@ Open **`http://127.0.0.1:8000`** in your browser.
 
 - **Dataset Verification & Compatibility Matrix:** [docs/DATASET_VERIFICATION.md](docs/DATASET_VERIFICATION.md)
 - **What-If & OOD Specification:** [docs/WHATIF_SIMULATOR.md](docs/WHATIF_SIMULATOR.md)
-- **Module 13 Promotion Audit:** [reports/module13/module13_final_verification_audit.md](reports/module13/module13_final_verification_audit.md)
 
 Run the full automated regression suite and JavaScript syntax check:
 ```powershell

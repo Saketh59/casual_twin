@@ -1,4 +1,4 @@
-"""Verification tests for Module 5: Fault Detection and Diagnosis Engine."""
+"""Verification tests for  Fault Detection and Diagnosis Engine."""
 
 from __future__ import annotations
 

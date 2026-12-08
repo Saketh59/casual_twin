@@ -1,4 +1,4 @@
-"""Verification tests for Section 10: Backend REST API & Grounded AI Assistant."""
+"""Verification tests for  Backend REST API & Grounded AI Assistant."""
 
 from __future__ import annotations
 

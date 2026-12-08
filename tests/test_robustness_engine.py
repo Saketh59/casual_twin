@@ -1,4 +1,4 @@
-"""Verification tests for Module 13: Noise Resilience & Robustness Enhancement."""
+"""Verification tests for Noise Resilience & Robustness Enhancement."""
 
 from __future__ import annotations
 

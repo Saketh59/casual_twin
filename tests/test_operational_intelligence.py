@@ -1,4 +1,4 @@
-"""Phase 2 Regression Tests: Flagged Triage Queue, Synced What-If Presets, Observational SCM Shock & Residual Fit."""
+""" Regression Tests: Flagged Triage Queue, Synced What-If Presets, Observational SCM Shock & Residual Fit."""
 
 from __future__ import annotations
 

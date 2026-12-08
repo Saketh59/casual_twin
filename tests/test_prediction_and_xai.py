@@ -1,4 +1,4 @@
-"""Verification tests for Modules 4 & 7: Failure Prediction & Explainable AI."""
+"""Verification tests for  Failure Prediction & Explainable AI."""
 
 from __future__ import annotations
 

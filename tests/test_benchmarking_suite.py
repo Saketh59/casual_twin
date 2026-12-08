@@ -1,4 +1,4 @@
-"""Verification tests for Module 12: Stress Testing & Reproducible Benchmarking."""
+"""Verification tests for : Stress Testing & Reproducible Benchmarking."""
 
 from __future__ import annotations
 

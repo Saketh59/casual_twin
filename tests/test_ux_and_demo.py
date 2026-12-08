@@ -1,4 +1,4 @@
-"""Phase 3 Regression Tests: Streamed Assistant + Grounding, Markdown, Unified Cache-Busting, Tour, Sample CSV & URL Hash."""
+""" Regression Tests: Streamed Assistant + Grounding, Markdown, Unified Cache-Busting, Tour, Sample CSV & URL Hash."""
 
 from __future__ import annotations
 

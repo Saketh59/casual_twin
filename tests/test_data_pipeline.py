@@ -1,4 +1,4 @@
-"""Verification tests for Module 2: Authentic Data Integrity & Audit Compliance."""
+"""Verification tests for  Authentic Data Integrity & Audit Compliance."""
 
 from __future__ import annotations
 

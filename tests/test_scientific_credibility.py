@@ -1,4 +1,4 @@
-"""Phase 1 Regression Tests: Ollama JSON Fallback, Numeric/Sensor Grounding, Synthesis Headers & SHAP vs PCMCI+."""
+""" Regression Tests: Ollama JSON Fallback, Numeric/Sensor Grounding, Synthesis Headers & SHAP vs PCMCI+."""
 
 from __future__ import annotations
 

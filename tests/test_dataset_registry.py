@@ -1,4 +1,4 @@
-"""Verification tests for Module 1: Audited Dataset Registry & Compatibility Matrix."""
+"""Verification tests for Audited Dataset Registry & Compatibility Matrix."""
 
 from __future__ import annotations
 

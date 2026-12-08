@@ -1,4 +1,4 @@
-"""Verification tests for Module 6: Temporal Causal Discovery Engine."""
+"""Verification tests for  Temporal Causal Discovery Engine."""
 
 from __future__ import annotations
 

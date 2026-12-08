@@ -1,4 +1,4 @@
-"""Verification tests for Section 11: Frontend Foundation & Static Serving."""
+"""Verification tests for  Frontend Foundation & Static Serving."""
 
 from __future__ import annotations
 
